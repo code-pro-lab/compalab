@@ -1,0 +1,3 @@
+{"image_id":"persona_01.jpg","width":1280,"height":720,"persons":[{"x":420,"y":120,"w":260,"h":500}],"faces":[{"x":500,"y":160,"w":90,"h":110}]}
+{"image_id":"persona_02.jpg","width":1280,"height":720,"persons":[{"xmin":120,"ymin":180,"xmax":340,"ymax":610}],"faces":[]}
+{"image_id":"persona_03.jpg","width":1280,"height":720,"persons":[],"faces":[]}
