@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visión local · E2 personas y caras</title>
+  <style>
+    :root { color-scheme: dark; --bg:#14171c; --panel:#1d2229; --line:#333b46; --ok:#6fd08c; --warn:#e8b95c; --err:#f07b7b; --txt:#e8edf3; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--txt); font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif; }
+    h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 12px; }
+    p.sub { margin:0 0 20px; color:#9aa5b1; }
+    .grid { display:grid; grid-template-columns:minmax(280px,1fr) minmax(320px,1.2fr); gap:16px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+    .panel + .panel { margin-top:16px; }
+    label.toggle { display:flex; gap:10px; align-items:flex-start; margin:10px 0; cursor:pointer; }
+    label.toggle input { margin-top:3px; }
+    button { background:#2b3440; color:var(--txt); border:1px solid #46525f; border-radius:6px; padding:8px 12px; cursor:pointer; }
+    button:hover:not(:disabled) { background:#374352; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    select { background:#2b3440; color:var(--txt); border:1px solid #46525f; border-radius:6px; padding:8px 12px; }
+    select:disabled { opacity:.45; }
+    button.primary { background:#2f6f4e; border-color:#3f8c64; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    video { width:100%; border-radius:8px; background:#000; aspect-ratio:16/9; object-fit:contain; }
+    .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-top:12px; }
+    .metric { background:#151a20; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+    .metric span { display:block; color:#93a0ad; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+    .metric strong { font-size:17px; font-variant-numeric:tabular-nums; }
+    pre { max-height:340px; overflow:auto; background:#0f1318; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:12px; margin:0; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:99px; border:1px solid var(--line); font-size:12px; margin-left:8px; }
+    .badge.ok { color:var(--ok); border-color:#3d6b4d; } .badge.err { color:var(--err); border-color:#744347; }
+    .note { color:#93a0ad; font-size:12px; }
+    #errors { color:var(--err); min-height:20px; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body data-ready="false">
+  <h1>Visión local · E2 personas y caras <span id="stageBadge" class="badge">sin iniciar</span></h1>
+  <p class="sub">Captura y detección 100 % local. Los modelos se cargan desde <code>vision/vendor/</code>, sin CDN en runtime. Elegí el detector de personas (EfficientDet-Lite0 o SSD MobileNetV2); las caras usan BlazeFace short-range. Salida conforme a <code>schemas/observacion.v1.schema.json</code>.</p>
+  <p class="sub">E3.2 · OCR local por lotes con ROI y rectificación: <a href="./e3_batch.html" style="color:#6fd08c">abrir e3_batch.html</a> (Tesseract.js vendorizado, sin red).</p>
+
+  <div class="grid">
+    <div>
+      <section class="panel">
+        <h2>1 · Consentimiento</h2>
+        <p class="note">El procesamiento ocurre en tu dispositivo. No enviamos imágenes, rostros ni textos de documentos. Solo se registra telemetría local en esta etapa. Podés revocar cerrando la sesión.</p>
+        <label class="toggle"><input type="checkbox" id="consentCamera"><span><strong>Cámara</strong><br><span class="note">Necesario para cualquier función de visión.</span></span></label>
+        <label class="toggle"><input type="checkbox" id="consentBiometrics"><span><strong>Biometría facial</strong><br><span class="note">Habilita landmarks y expresiones. Desactivado hasta E4.</span></span></label>
+        <label class="toggle"><input type="checkbox" id="consentDocuments"><span><strong>Lectura de documentos</strong><br><span class="note">Habilita OCR. Desactivado hasta E3.</span></span></label>
+        <div class="row">
+          <button id="btnConsent" class="primary" disabled>Guardar consentimiento</button>
+        </div>
+        <p id="consentState" class="note">Sin consentimiento registrado.</p>
+      </section>
+
+      <section class="panel">
+        <h2>2 · Cámara</h2>
+        <video id="video" autoplay playsinline muted></video>
+        <label class="note" for="personModel">Modelo de personas</label>
+        <select id="personModel">
+          <option value="efficientdet-lite0">EfficientDet-Lite0 (baseline)</option>
+          <option value="ssd-mobilenet-v2">SSD MobileNetV2 float32 (contraste)</option>
+        </select>
+        <div class="row">
+          <button id="btnStart" disabled>Iniciar cámara</button>
+          <button id="btnStop" disabled>Detener</button>
+        </div>
+        <p id="errors"></p>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2>3 · Telemetría en vivo</h2>
+        <div class="metrics">
+          <div class="metric"><span>FPS observado</span><strong id="mFps">—</strong></div>
+          <div class="metric"><span>Intervalo p50</span><strong id="mP50">—</strong></div>
+          <div class="metric"><span>Intervalo p95</span><strong id="mP95">—</strong></div>
+          <div class="metric"><span>Frames caídos</span><strong id="mDropped">—</strong></div>
+          <div class="metric"><span>Heap pico</span><strong id="mHeap">—</strong></div>
+          <div class="metric"><span>Backend</span><strong id="mBackend">—</strong></div>
+          <div class="metric"><span>e2e por frame</span><strong id="mE2e">—</strong></div>
+          <div class="metric"><span>Frames capturados</span><strong id="mCount">—</strong></div>
+          <div class="metric"><span>Personas</span><strong id="mPersons">—</strong></div>
+          <div class="metric"><span>Caras</span><strong id="mFaces">—</strong></div>
+        </div>
+        <p class="note" id="capabilities">Capacidades del navegador: —</p>
+      </section>
+
+      <section class="panel">
+        <h2>4 · Último frame (JSON)</h2>
+        <pre id="lastJson">Aún no hay frames.</pre>
+        <div class="row">
+          <button id="btnCopy" disabled>Copiar último JSON</button>
+          <button id="btnExport" disabled>Exportar sesión (.ndjson)</button>
+        </div>
+        <p class="note">Cada línea del archivo exportado es un objeto independiente y validable. Máximo 1800 frames por sesión.</p>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
