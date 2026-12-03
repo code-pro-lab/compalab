@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Entorno local
+.env
+.env.*
+
+# Bases de datos del entorno local
+*.db
+*.sqlite3
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Herramientas de editor y agentes
+.opencode/
+.atl/
+.idea/
+.vscode/
+
+# Sistema
+.DS_Store
