@@ -1,0 +1,117 @@
+# =========================================================
+# Secretos y credenciales
+# =========================================================
+# Variables de entorno (NUNCA subir)
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Claves y certificados locales
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# =========================================================
+# Bases de datos locales (SQLite)
+# =========================================================
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================================================
+# Entornos virtuales de Python
+# =========================================================
+.venv/
+venv/
+env/
+ENV/
+
+# =========================================================
+# Cachés de Python
+# =========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Herramientas de testing y calidad
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Empaquetado / builds de Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# =========================================================
+# Node.js / frontend
+# =========================================================
+node_modules/
+
+# Builds y salidas generadas
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+.turbo/
+.vite/
+
+# Cobertura de tests
+coverage/
+
+# Logs de gestores de paquetes
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================================================
+# Editores e IDEs
+# =========================================================
+# VS Code
+.vscode/
+
+# JetBrains (PyCharm, WebStorm, etc.)
+.idea/
+
+# Vim / otros
+*.swp
+*.swo
+*~
+
+# =========================================================
+# Cachés de sistema operativo
+# =========================================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# =========================================================
+# Logs y temporales
+# =========================================================
+*.log
+logs/
+tmp/
+.tmp/
+*.tmp
