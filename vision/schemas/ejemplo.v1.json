@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0.0",
+  "status": "ok",
+  "session": {
+    "session_id": "sess_20261130_001",
+    "started_at": "2026-11-30T10:15:00.000Z",
+    "consent": {
+      "version": "consent-v1",
+      "ts": "2026-11-30T10:15:04.000Z",
+      "camera": true,
+      "biometrics": true,
+      "document_ocr": true
+    }
+  },
+  "frame": {
+    "timestamp_ms": 1764488104321,
+    "sequence": 842,
+    "source": "camera",
+    "width": 1280,
+    "height": 720
+  },
+  "telemetry": {
+    "fps": 18.4,
+    "frame_interval_ms": { "p50": 53.1, "p95": 74.8 },
+    "dropped_frames": 3,
+    "e2e_ms": 61.2,
+    "inference_ms": {
+      "persons": { "p50": 12.6, "p95": 19.4 },
+      "faces": { "p50": 8.1, "p95": 13.7 },
+      "expressions": { "p50": 6.4, "p95": 10.2 },
+      "documents": { "p50": 412.0, "p95": 588.0 }
+    },
+    "resources": {
+      "backend": "wasm-simd",
+      "heap_used_mb": 118.6,
+      "heap_peak_mb": 174.3,
+      "device_memory_gb": 8,
+      "hardware_concurrency": 8
+    }
+  },
+  "privacy": {
+    "frames_leave_browser": false,
+    "fields_sent_to_server": ["schema_version", "session_id_hash", "timestamps", "telemetry", "error_codes", "consent_version", "device_class"],
+    "server_payload_bytes": 742
+  },
+  "errors": [],
+  "observations": {
+    "persons": [
+      {
+        "bbox": { "xmin": 312, "ymin": 88, "xmax": 704, "ymax": 690 },
+        "confidence": 0.87,
+        "tracking_id": 4,
+        "source_model": "yolox-nano"
+      }
+    ],
+    "faces": [
+      {
+        "bbox": { "xmin": 398, "ymin": 132, "xmax": 566, "ymax": 300 },
+        "confidence": 0.91,
+        "tracking_id": 7,
+        "source_model": "blazeface",
+        "landmarks": [
+          { "x": 441, "y": 205 },
+          { "x": 523, "y": 205 }
+        ],
+        "expression": { "label": "neutral", "confidence": 0.63 }
+      }
+    ],
+    "hands": [
+      {
+        "bbox": { "xmin": 690, "ymin": 330, "xmax": 810, "ymax": 470 },
+        "confidence": 0.79,
+        "tracking_id": 2,
+        "source_model": "mediapipe-hands",
+        "handedness": "right",
+        "gesture": { "label": "open_palm", "confidence": 0.84 },
+        "landmarks": [
+          { "x": 742, "y": 402 },
+          { "x": 771, "y": 388 }
+        ]
+      }
+    ],
+    "documents": [
+      {
+        "bbox": { "xmin": 220, "ymin": 250, "xmax": 640, "ymax": 610 },
+        "confidence": 0.72,
+        "tracking_id": 1,
+        "source_model": "tesseract.js",
+        "doc_type": "receipt",
+        "contains_pii": true,
+        "raw_text": "SUPERMERCADO EJEMPLO\nTOTAL 12.450",
+        "fields": [
+          { "name": "total", "value": "12.450", "confidence": 0.88, "bbox": { "xmin": 300, "ymin": 520, "xmax": 590, "ymax": 556 } },
+          { "name": "subtotal", "value": "11.600", "confidence": 0.71 },
+          { "name": "tax", "value": "850", "confidence": 0.66 }
+        ]
+      }
+    ]
+  }
+}
