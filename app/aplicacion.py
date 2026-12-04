@@ -2,7 +2,12 @@
 
 from fastapi import FastAPI, HTTPException
 
-from app.esquemas import RespuestaAuditoria, RespuestaTurno, SolicitudTurno
+from app.esquemas import (
+    RegistroAuditoria,
+    RespuestaAuditoria,
+    RespuestaTurno,
+    SolicitudTurno,
+)
 from app.llm import ErrorModelo
 from app.repositorio import RepositorioTickets
 from app.servicio import ServicioTurnos
@@ -36,7 +41,10 @@ def crear_aplicacion(
     @aplicacion.get("/auditoria", response_model=RespuestaAuditoria)
     def obtener_auditoria() -> RespuestaAuditoria:
         """Devuelve los tickets registrados en la base de auditoría."""
-        registros = repositorio.listar_registros()
+        registros = [
+            RegistroAuditoria.model_validate(registro)
+            for registro in repositorio.listar_registros()
+        ]
         return RespuestaAuditoria(total=len(registros), registros=registros)
 
     return aplicacion
