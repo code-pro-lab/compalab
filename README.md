@@ -116,5 +116,5 @@ Compañeros de ejemplo:
 
 ## Notas
 
-- La respuesta del compañero por mensaje es simulada (refleja la personalidad definida). La integración con un modelo de IA real queda pendiente.
+- La respuesta del compañero por mensaje es simulada (refleja la personalidad definida en `caracter` y `tono`). La integración con un modelo de IA real (por ejemplo, Nemotron 3 Ultra vía NVIDIA API) queda como paso posterior al issue #33.
 - La base de datos es `compalab.db` en la carpeta `backend/`.
