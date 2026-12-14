@@ -1,0 +1,5 @@
+﻿fastapi==0.111.0
+uvicorn==0.30.6
+sqlmodel==0.0.16
+bcrypt==4.2.0
+pyjwt[crypto]==2.8.0
