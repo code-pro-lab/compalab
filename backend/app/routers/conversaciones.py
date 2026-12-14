@@ -129,3 +129,70 @@ def borrar(
         companero_id=conversacion.companero_id,
     )
     return {"ok": True}
+
+@router.post("/{conversacion_id}/mensajes")
+def enviar_mensaje(
+    conversacion_id: int,
+    contenido: str,
+    session: Session = Depends(get_session),
+    usuario: Usuario = Depends(obtener_usuario_actual),
+):
+    conversacion = obtener_conversacion(session, conversacion_id)
+    if not conversacion:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversación no encontrada")
+    if conversacion.usuario_id != usuario.id and usuario.rol != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No podés escribir en conversaciones de otro usuario")
+
+    crear_mensaje(
+        session=session,
+        conversacion_id=conversacion_id,
+        rol="usuario",
+        contenido=contenido,
+    )
+
+    companero = obtener_companero(session, conversacion.companero_id)
+    from app.prompt_builder import build_system_prompt
+    system_prompt = build_system_prompt(companero)
+
+    respuesta = generar_respuesta_simulada(companero, contenido, system_prompt)
+
+    crear_mensaje(
+        session=session,
+        conversacion_id=conversacion_id,
+        rol="companero",
+        contenido=respuesta,
+    )
+
+    registrar_auditoria(
+        session=session,
+        accion="mensaje",
+        detalle=f"Mensaje en conversación ID {conversacion_id} con compañero ID {conversacion.companero_id}",
+        usuario_id=usuario.id,
+        companero_id=conversacion.companero_id,
+    )
+
+    return {
+        "usuario": contenido,
+        "companero": respuesta,
+        "system_prompt_usado": system_prompt,
+    }
+
+
+def generar_respuesta_simulada(companero, contenido_usuario: str, system_prompt: str) -> str:
+    nombre = companero.nombre
+    tono = companero.tono.lower()
+    caracter = companero.caracter.lower()
+
+    if "recepcionista" in (companero.cargo or "").lower() or "amable" in caracter:
+        return (
+            f"¡Hola! Soy {nombre}, tu recepcionista. ¡Qué gusto saludarte! "
+            f"Estoy acá para ayudarte con lo que necesites de forma amable y cálida. "
+            f"Dijiste: '{contenido_usuario}'. ¿En qué más puedo asistirte hoy?"
+        )
+    else:
+        return (
+            f"Soy {nombre}, asistente técnico. He recibido tu consulta: "
+            f"'{contenido_usuario}'. La analizaré con rigor y te daré una respuesta "
+            f"técnica precisa. ¿Tenés algún requisito específico?"
+        )
+
