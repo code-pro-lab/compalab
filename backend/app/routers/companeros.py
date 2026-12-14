@@ -46,6 +46,14 @@ def crear_companero_endpoint(
             detail=f"Ya existe un compañero '{nombre}' con el cargo '{cargo}'. ID existente: {existente.id}",
         )
 
+    # Validar que el responsable (admin autenticado) exista y tenga rol admin
+    responsable = session.get(Usuario, admin.id)
+    if not responsable or responsable.rol != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El responsable debe ser un usuario con rol admin",
+        )
+
     from pydantic import BaseModel
 
     class DatosCompanero(BaseModel):
