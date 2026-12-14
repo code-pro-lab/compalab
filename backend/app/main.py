@@ -33,7 +33,7 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "servicio": "compalab-backend", "version": "0.1.0"}
 
 
 @app.get("/v1/models")
