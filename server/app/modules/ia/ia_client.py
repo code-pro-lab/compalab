@@ -12,17 +12,24 @@ class IaClient:
         self,
         base_url: str,
         http_client: httpx.AsyncClient | None = None,
+        fake_responses: bool = False,
     ) -> None:
         """Prepara el cliente contra `base_url`.
 
-        `http_client` permite inyectar un transporte propio (por ejemplo en tests).
+        `http_client` permite inyectar un transporte propio (por ejemplo en tests) y
+        `fake_responses` devuelve respuestas fijas mientras la IA no está lista.
         """
         self._base_url = base_url.rstrip("/")
         self._http = http_client or httpx.AsyncClient(timeout=30.0)
         self._owns_http = http_client is None
+        self._fake_responses = fake_responses
 
     async def chat(self, config: CompanionConfig, messages: list[Message]) -> str:
         """Pide al modelo una respuesta usando la configuración de esta llamada."""
+        if self._fake_responses:
+            nombre = config.companion_name or "el compañero"
+            return f"Hola, soy {nombre}, esta es una respuesta de prueba"
+
         payload = {
             "model": config.model,
             "messages": [
