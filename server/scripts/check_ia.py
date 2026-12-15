@@ -20,7 +20,11 @@ async def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    client = IaClient(settings.ia_base_url, fake_responses=settings.ia_fake_responses)
+    client = IaClient(
+        settings.ia_base_url,
+        max_context_messages=settings.max_context_messages,
+        fake_responses=settings.ia_fake_responses,
+    )
     try:
         config = CompanionConfig(
             model=settings.ia_default_model,

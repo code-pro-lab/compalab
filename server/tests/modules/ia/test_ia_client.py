@@ -3,7 +3,9 @@
 import json
 
 import httpx2
+import pytest
 
+from app.modules.ia.ia_client import IaClient, IaClientError
 from app.modules.ia.schemas import CompanionConfig, Message
 
 
@@ -61,6 +63,33 @@ async def test_chat_usa_la_configuracion_de_cada_llamada(ia_client) -> None:
     assert all(payload["stream"] is False for payload in payloads)
 
 
+async def test_chat_acota_el_contexto_enviado(ia_client) -> None:
+    """Envía sólo los últimos mensajes según max_context_messages."""
+    payloads: list[dict] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        payloads.append(json.loads(request.content))
+        return httpx2.Response(200, json={"message": {"content": "ok"}})
+
+    mensajes = [Message(role="user", content=f"m{i}") for i in range(3)]
+    async with ia_client(handler, max_context_messages=2) as client:
+        await client.chat(_config(), mensajes)
+
+    enviados = [mensaje["content"] for mensaje in payloads[0]["messages"][1:]]
+    assert enviados == ["m1", "m2"]
+
+
+async def test_chat_falla_con_respuesta_invalida(ia_client) -> None:
+    """Lanza un error claro si el core no devuelve el contenido esperado."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json={"message": {}})
+
+    async with ia_client(handler) as client:
+        with pytest.raises(IaClientError):
+            await client.chat(_config(), [])
+
+
 async def test_list_models_devuelve_los_nombres(ia_client) -> None:
     """Devuelve los nombres de los modelos que expone el core."""
     rutas: list[str] = []
@@ -77,6 +106,17 @@ async def test_list_models_devuelve_los_nombres(ia_client) -> None:
     assert rutas == ["/api/tags"]
 
 
+async def test_list_models_falla_con_listado_invalido(ia_client) -> None:
+    """Lanza un error claro si el core devuelve modelos sin nombre."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json={"models": [{"sin": "nombre"}]})
+
+    async with ia_client(handler) as client:
+        with pytest.raises(IaClientError):
+            await client.list_models()
+
+
 async def test_chat_en_modo_prueba_no_llama_al_core(ia_client) -> None:
     """En modo de prueba devuelve el texto fijo sin llamar al core."""
 
@@ -87,3 +127,14 @@ async def test_chat_en_modo_prueba_no_llama_al_core(ia_client) -> None:
         respuesta = await client.chat(_config(companion_name="Ada"), [])
 
     assert respuesta == "Hola, soy Ada, esta es una respuesta de prueba"
+
+
+async def test_aclose_cierra_el_cliente_http() -> None:
+    """aclose cierra el cliente HTTP asociado."""
+    transport = httpx2.MockTransport(lambda request: httpx2.Response(200))
+    http = httpx2.AsyncClient(transport=transport)
+    client = IaClient("http://ia.local", http_client=http)
+
+    await client.aclose()
+
+    assert http.is_closed

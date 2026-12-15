@@ -17,11 +17,13 @@ def ia_client() -> Callable[..., object]:
     async def build(
         handler: Callable[[httpx2.Request], httpx2.Response],
         fake_responses: bool = False,
+        max_context_messages: int = 10,
     ) -> AsyncIterator[IaClient]:
         """Abre un cliente contra un transporte falso y lo cierra al salir."""
         async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
             yield IaClient(
                 "http://ia.local",
+                max_context_messages=max_context_messages,
                 http_client=http,
                 fake_responses=fake_responses,
             )
