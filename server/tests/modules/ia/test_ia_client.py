@@ -90,6 +90,22 @@ async def test_chat_falla_con_respuesta_invalida(ia_client) -> None:
             await client.chat(_config(), [])
 
 
+async def test_chat_desactiva_el_razonamiento_si_se_pide(ia_client) -> None:
+    """Envía think=false sólo cuando la configuración lo pide."""
+    payloads: list[dict] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        payloads.append(json.loads(request.content))
+        return httpx2.Response(200, json={"message": {"content": "ok"}})
+
+    async with ia_client(handler) as client:
+        await client.chat(_config(), [])
+        await client.chat(_config(think=False), [])
+
+    assert "think" not in payloads[0]
+    assert payloads[1]["think"] is False
+
+
 async def test_list_models_devuelve_los_nombres(ia_client) -> None:
     """Devuelve los nombres de los modelos que expone el core."""
     rutas: list[str] = []

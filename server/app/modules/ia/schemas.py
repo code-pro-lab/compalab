@@ -19,7 +19,7 @@ class CompanionConfig(BaseModel):
 
     No hay valores globales de IA: modelo, temperatura, máximo de tokens y system prompt
     viajan en cada llamada. `companion_name` es opcional y sólo lo usa el modo de
-    prueba.
+    prueba; `think` desactiva el razonamiento del modelo cuando es `False`.
     """
 
     model: str
@@ -27,3 +27,4 @@ class CompanionConfig(BaseModel):
     max_tokens: int = Field(gt=0)
     system_prompt: str
     companion_name: str | None = None
+    think: bool | None = None

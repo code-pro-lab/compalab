@@ -30,6 +30,7 @@ async def main() -> None:
             model=settings.ia_default_model,
             temperature=0.7,
             max_tokens=1024,
+            think=False,
             system_prompt="Sos un compañero útil. Respondé en español, breve.",
             companion_name="prueba",
         )

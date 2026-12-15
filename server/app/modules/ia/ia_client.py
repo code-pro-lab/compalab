@@ -51,6 +51,8 @@ class IaClient:
             },
             "stream": False,
         }
+        if config.think is not None:
+            payload["think"] = config.think
         response = await self._http.post(f"{self._base_url}/api/chat", json=payload)
         response.raise_for_status()
         try:
