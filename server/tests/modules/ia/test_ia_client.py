@@ -1,0 +1,55 @@
+"""Tests del cliente de IA con respuestas simuladas."""
+
+import json
+
+import httpx
+
+from app.modules.ia.schemas import CompanionConfig, Message
+
+
+def _config(**overrides: object) -> CompanionConfig:
+    """Arma una configuración de compañero con valores por defecto."""
+    base = {
+        "model": "modelo",
+        "temperature": 0.5,
+        "max_tokens": 100,
+        "system_prompt": "sos útil",
+    }
+    return CompanionConfig(**(base | overrides))
+
+
+async def test_chat_usa_la_configuracion_de_cada_llamada(ia_client) -> None:
+    """Dos llamadas con configuración distinta arman payloads y respuestas distintas."""
+    payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        payloads.append(payload)
+        return httpx.Response(
+            200,
+            json={"message": {"content": f"respuesta-{payload['options']['temperature']}"}},
+        )
+
+    mensajes = [Message(role="user", content="hola")]
+    async with ia_client(handler) as client:
+        primera = await client.chat(
+            _config(model="modelo-1", temperature=0.1, max_tokens=10, system_prompt="uno"),
+            mensajes,
+        )
+        segunda = await client.chat(
+            _config(model="modelo-2", temperature=0.9, max_tokens=20, system_prompt="dos"),
+            mensajes,
+        )
+
+    assert primera == "respuesta-0.1"
+    assert segunda == "respuesta-0.9"
+    assert [payload["model"] for payload in payloads] == ["modelo-1", "modelo-2"]
+    assert [payload["options"] for payload in payloads] == [
+        {"temperature": 0.1, "num_predict": 10},
+        {"temperature": 0.9, "num_predict": 20},
+    ]
+    assert [payload["messages"][0] for payload in payloads] == [
+        {"role": "system", "content": "uno"},
+        {"role": "system", "content": "dos"},
+    ]
+    assert all(payload["stream"] is False for payload in payloads)
