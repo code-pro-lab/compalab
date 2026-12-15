@@ -1,0 +1,45 @@
+"""Cliente HTTP contra el core de IA local (Ollama)."""
+
+import httpx
+
+from app.modules.ia.schemas import CompanionConfig, Message
+
+
+class IaClient:
+    """Cliente sin estado de IA: cada llamada recibe su propia configuración."""
+
+    def __init__(
+        self,
+        base_url: str,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        """Prepara el cliente contra `base_url`.
+
+        `http_client` permite inyectar un transporte propio (por ejemplo en tests).
+        """
+        self._base_url = base_url.rstrip("/")
+        self._http = http_client or httpx.AsyncClient(timeout=30.0)
+        self._owns_http = http_client is None
+
+    async def chat(self, config: CompanionConfig, messages: list[Message]) -> str:
+        """Pide al modelo una respuesta usando la configuración de esta llamada."""
+        payload = {
+            "model": config.model,
+            "messages": [
+                {"role": "system", "content": config.system_prompt},
+                *[message.model_dump() for message in messages],
+            ],
+            "options": {
+                "temperature": config.temperature,
+                "num_predict": config.max_tokens,
+            },
+            "stream": False,
+        }
+        response = await self._http.post(f"{self._base_url}/api/chat", json=payload)
+        response.raise_for_status()
+        return response.json()["message"]["content"]
+
+    async def aclose(self) -> None:
+        """Cierra el cliente HTTP si lo creó esta instancia."""
+        if self._owns_http:
+            await self._http.aclose()
