@@ -53,3 +53,30 @@ async def test_chat_usa_la_configuracion_de_cada_llamada(ia_client) -> None:
         {"role": "system", "content": "dos"},
     ]
     assert all(payload["stream"] is False for payload in payloads)
+
+
+async def test_list_models_devuelve_los_nombres(ia_client) -> None:
+    """Devuelve los nombres de los modelos que expone el core."""
+    rutas: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        rutas.append(request.url.path)
+        return httpx.Response(200, json={"models": [{"name": "qwen"}, {"name": "llama"}]})
+
+    async with ia_client(handler) as client:
+        modelos = await client.list_models()
+
+    assert modelos == ["qwen", "llama"]
+    assert rutas == ["/api/tags"]
+
+
+async def test_chat_en_modo_prueba_no_llama_al_core(ia_client) -> None:
+    """En modo de prueba devuelve el texto fijo sin llamar al core."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("no debería llamar al core de IA")
+
+    async with ia_client(handler, fake_responses=True) as client:
+        respuesta = await client.chat(_config(companion_name="Ada"), [])
+
+    assert respuesta == "Hola, soy Ada, esta es una respuesta de prueba"
