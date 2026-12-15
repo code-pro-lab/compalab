@@ -1,6 +1,6 @@
 """Cliente HTTP contra el core de IA local (Ollama)."""
 
-import httpx
+import httpx2
 
 from app.modules.ia.schemas import CompanionConfig, Message
 
@@ -11,7 +11,7 @@ class IaClient:
     def __init__(
         self,
         base_url: str,
-        http_client: httpx.AsyncClient | None = None,
+        http_client: httpx2.AsyncClient | None = None,
         fake_responses: bool = False,
     ) -> None:
         """Prepara el cliente contra `base_url`.
@@ -20,7 +20,7 @@ class IaClient:
         `fake_responses` devuelve respuestas fijas mientras la IA no está lista.
         """
         self._base_url = base_url.rstrip("/")
-        self._http = http_client or httpx.AsyncClient(timeout=120.0)
+        self._http = http_client or httpx2.AsyncClient(timeout=120.0)
         self._owns_http = http_client is None
         self._fake_responses = fake_responses
 

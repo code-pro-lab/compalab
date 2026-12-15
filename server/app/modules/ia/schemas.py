@@ -18,7 +18,8 @@ class CompanionConfig(BaseModel):
     """Configuración de un compañero para una llamada puntual al core de IA.
 
     No hay valores globales de IA: modelo, temperatura, máximo de tokens y system prompt
-    viajan en cada llamada. `companion_name` es opcional y sólo lo usa el modo de prueba.
+    viajan en cada llamada. `companion_name` es opcional y sólo lo usa el modo de
+    prueba.
     """
 
     model: str

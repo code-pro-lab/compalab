@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
-import httpx
+import httpx2
 import pytest
 
 from app.modules.ia.ia_client import IaClient
@@ -15,11 +15,15 @@ def ia_client() -> Callable[..., object]:
 
     @asynccontextmanager
     async def build(
-        handler: Callable[[httpx.Request], httpx.Response],
+        handler: Callable[[httpx2.Request], httpx2.Response],
         fake_responses: bool = False,
     ) -> AsyncIterator[IaClient]:
         """Abre un cliente contra un transporte falso y lo cierra al salir."""
-        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-            yield IaClient("http://ia.local", http_client=http, fake_responses=fake_responses)
+        async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
+            yield IaClient(
+                "http://ia.local",
+                http_client=http,
+                fake_responses=fake_responses,
+            )
 
     return build

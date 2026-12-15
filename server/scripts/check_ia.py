@@ -29,7 +29,8 @@ async def main() -> None:
             system_prompt="Sos un compañero útil. Respondé en español, breve.",
             companion_name="prueba",
         )
-        respuesta = await client.chat(config, [Message(role="user", content=args.prompt)])
+        mensaje = Message(role="user", content=args.prompt)
+        respuesta = await client.chat(config, [mensaje])
         print(respuesta)
     finally:
         await client.aclose()
