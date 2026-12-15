@@ -25,7 +25,7 @@ async def main() -> None:
         config = CompanionConfig(
             model=settings.ia_default_model,
             temperature=0.7,
-            max_tokens=200,
+            max_tokens=1024,
             system_prompt="Sos un compañero útil. Respondé en español, breve.",
             companion_name="prueba",
         )
