@@ -39,6 +39,12 @@ class IaClient:
         response.raise_for_status()
         return response.json()["message"]["content"]
 
+    async def list_models(self) -> list[str]:
+        """Lista los modelos disponibles en el core de IA."""
+        response = await self._http.get(f"{self._base_url}/api/tags")
+        response.raise_for_status()
+        return [model["name"] for model in response.json().get("models", [])]
+
     async def aclose(self) -> None:
         """Cierra el cliente HTTP si lo creó esta instancia."""
         if self._owns_http:
