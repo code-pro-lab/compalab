@@ -23,6 +23,7 @@ No se crean archivos vacíos «por si acaso»: cada capa aparece cuando el issue
 La clave del desacople es que las dependencias van en un solo sentido:
 
 ```
+# Rutas relativas a server/app/
 main.py ──> modules/*/router.py ──> modules/*/service.py ──> modules/*/repository.py
                                           │
                                           └──> modules/*/<cliente>.py ──> servicio externo
