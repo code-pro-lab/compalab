@@ -110,6 +110,19 @@ uv run ruff check .
 
 Los tests del cliente de IA no necesitan Ollama corriendo: usan un transporte simulado.
 
+## Evitar las cachés de Python en el árbol
+
+`__pycache__`, `.pytest_cache` y `.ruff_cache` se crean solas al correr tests o el server y
+ensucian el explorador del IDE. Git ya las ignora, pero para que ni siquiera se escriban
+adentro del repo alcanza con redirigir la caché de bytecode:
+
+```bash
+export PYTHONPYCACHEPREFIX="$HOME/.cache/compalab-pycache"
+```
+
+Va en el shell (o en el script que levanta el server), no en `server/.env`: ese archivo lo
+lee la aplicación con pydantic, no el intérprete de Python.
+
 ## Problemas comunes
 
 - **`uv: command not found`**: instalá uv y asegurate de que `~/.local/bin` esté en el
