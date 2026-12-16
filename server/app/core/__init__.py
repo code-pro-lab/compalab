@@ -1,1 +1,0 @@
-"""Piezas transversales del server."""
