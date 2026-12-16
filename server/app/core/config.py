@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     ia_base_url: str = "http://localhost:11434"
     server_port: int = 8000
     jwt_secret: str = ""
-    ia_default_model: str = "llama3.2"
+    ia_default_model: str = "qwen3.5:4b"
     max_context_messages: int = 10
     ia_fake_responses: bool = False
 
