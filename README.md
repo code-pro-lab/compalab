@@ -12,6 +12,9 @@ compalab/
 └── docs/       # notas y decisiones de diseño
 ```
 
+La convención de módulos, capas y dependencias del server está en
+[docs/arquitectura.md](docs/arquitectura.md).
+
 ## Requisitos
 
 - [uv](https://docs.astral.sh/uv/) (maneja Python y las dependencias)

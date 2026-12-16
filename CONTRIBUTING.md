@@ -74,4 +74,6 @@
 ## Documentación
 
 - Si un PR cambia el funcionamiento de algo, actualiza `/docs` en el mismo PR.
+- Antes de agregar un módulo al server, lee `/docs/arquitectura.md`: define las capas de
+  cada dominio y la regla de dependencias.
 - Las decisiones importantes se registran en `/docs/decisiones`, un archivo por decisión (contexto, decisión, motivo).
