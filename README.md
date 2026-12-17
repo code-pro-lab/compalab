@@ -34,11 +34,29 @@ Se ejecutan siempre desde la raíz.
 | Producción | Qué hace |
 |---|---|
 | `npm run host` | Compila el front y levanta los servicios, o los recarga si ya estaban corriendo |
+| `npm run host:update` | Trae los cambios de `main`, detiene todo, instala, compila y vuelve a levantar |
 | `npm run host:stop` | Los detiene |
 | `npm run host:logs` | Muestra los logs en vivo |
 
 Los de producción usan [pm2](https://pm2.keymetrics.io/), que mantiene los servicios
 corriendo aunque se cierre la terminal. Se instala una sola vez: `npm install -g pm2`.
+
+Si `host:update` falla a la mitad, los servicios quedan detenidos: corregí el error y
+volvé a ejecutarlo, o levantá la versión actual con `npm run host`.
+
+### Primera vez en el host
+
+En un clon dedicado a producción (no se trabaja ahí):
+
+```bash
+cp backend/.env.example backend/.env   # completar con los valores de producción
+npm --prefix frontend ci
+uv --directory backend sync --frozen --no-dev
+npm run host
+pm2 save
+```
+
+Si el host se reinicia, `pm2 resurrect` vuelve a levantar lo guardado.
 
 ## Más información
 

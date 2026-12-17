@@ -8,6 +8,7 @@
     "dev:front": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "host": "npm run build && pm2 startOrReload ecosystem.config.js",
+    "host:update": "git pull --ff-only && npm run host:stop && npm --prefix frontend ci && uv --directory backend sync --frozen --no-dev && npm run host && pm2 save",
     "host:stop": "pm2 stop ecosystem.config.js",
     "host:logs": "pm2 logs",
     "test": "uv --directory backend run pytest",
