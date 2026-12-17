@@ -133,6 +133,18 @@ async def test_list_models_falla_con_listado_invalido(ia_client) -> None:
             await client.list_models()
 
 
+async def test_list_models_en_modo_prueba_no_llama_al_core(ia_client) -> None:
+    """En modo de prueba devuelve la lista vacía sin llamar al core."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise AssertionError("no debería llamar al core de IA")
+
+    async with ia_client(handler, fake_responses=True) as client:
+        modelos = await client.list_models()
+
+    assert modelos == []
+
+
 async def test_chat_en_modo_prueba_no_llama_al_core(ia_client) -> None:
     """En modo de prueba devuelve el texto fijo sin llamar al core."""
 

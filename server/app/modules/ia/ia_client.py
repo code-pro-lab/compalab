@@ -18,16 +18,18 @@ class IaClient:
         max_context_messages: int = 10,
         http_client: httpx2.AsyncClient | None = None,
         fake_responses: bool = False,
+        timeout: float = 120.0,
     ) -> None:
         """Prepara el cliente contra `base_url`.
 
         `max_context_messages` acota los mensajes de historial enviados, `http_client`
-        permite inyectar un transporte propio (por ejemplo en tests) y `fake_responses`
-        devuelve respuestas fijas mientras la IA no está lista.
+        permite inyectar un transporte propio (por ejemplo en tests), `fake_responses`
+        devuelve respuestas fijas mientras la IA no está lista y `timeout` es la espera
+        máxima del cliente HTTP por defecto, en segundos.
         """
         self._base_url = base_url.rstrip("/")
         self._max_context_messages = max_context_messages
-        self._http = http_client or httpx2.AsyncClient(timeout=120.0)
+        self._http = http_client or httpx2.AsyncClient(timeout=timeout)
         self._fake_responses = fake_responses
 
     async def chat(self, config: CompanionConfig, messages: list[Message]) -> str:
@@ -67,6 +69,8 @@ class IaClient:
 
     async def list_models(self) -> list[str]:
         """Lista los modelos disponibles en el core de IA."""
+        if self._fake_responses:
+            return []
         response = await self._http.get(f"{self._base_url}/api/tags")
         response.raise_for_status()
         try:

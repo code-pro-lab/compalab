@@ -86,8 +86,10 @@ Verificación rápida:
 
 ```bash
 curl http://localhost:8000/api/health
-# {"status":"ok"}
+# {"status":"ok","ia":"ok"}
 ```
+
+Si el core de IA no responde, `health` contesta `503` con `{"status":"ok","ia":"error"}`.
 
 La documentación interactiva de la API queda en `http://localhost:8000/docs`.
 

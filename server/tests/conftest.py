@@ -51,6 +51,7 @@ def ia_handler(client: TestClient) -> Callable[..., list[httpx2.Request]]:
 
     def install(
         handler: Callable[[httpx2.Request], httpx2.Response],
+        fake_responses: bool = False,
     ) -> list[httpx2.Request]:
         requests: list[httpx2.Request] = []
 
@@ -60,7 +61,11 @@ def ia_handler(client: TestClient) -> Callable[..., list[httpx2.Request]]:
 
         async def override() -> AsyncIterator[IaClient]:
             http = httpx2.AsyncClient(transport=httpx2.MockTransport(record))
-            ia = IaClient("http://ia.local", http_client=http)
+            ia = IaClient(
+                "http://ia.local",
+                http_client=http,
+                fake_responses=fake_responses,
+            )
             try:
                 yield ia
             finally:
