@@ -1,31 +1,45 @@
 # Compalab
 
-Compañeros virtuales con IA local: el server FastAPI habla con un core de IA que corre en la
-misma máquina (Ollama), y la interfaz web consume el server.
+Compañeros virtuales con IA que corre en la propia máquina.
 
-## Estructura del repositorio
+## Empezar
 
+Necesitás [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) y
+[Ollama](https://ollama.com/).
+
+```bash
+git clone git@github.com:code-pro-lab/compalab.git
+cd compalab
+cp backend/.env.example backend/.env
+ollama pull qwen3.5:4b
+npm run setup
+npm run dev
 ```
-compalab/
-├── backend/    # server FastAPI (módulos por dominio)
-└── frontend/   # interfaz web (estructura inicial)
-```
 
-Cada carpeta tiene su propio README y su documentación:
-
-- [backend/README.md](backend/README.md): instalación, configuración, uso y tests del server.
-- [frontend/README.md](frontend/README.md): interfaz web.
+La API queda en `http://localhost:8000` y su documentación en `http://localhost:8000/docs`.
 
 ## Comandos
 
-Se ejecutan desde la raíz. Hace falta tener [uv](https://docs.astral.sh/uv/) y
-[Node.js](https://nodejs.org/).
+Se ejecutan siempre desde la raíz.
 
-| Comando | Qué hace |
+| Desarrollo | Qué hace |
 |---|---|
-| `npm run setup` | Instala las dependencias (la primera vez) |
-| `npm run dev` | Levanta el backend en `http://localhost:8000` y lo reinicia al guardar cambios |
+| `npm run setup` | Instala las dependencias |
+| `npm run dev` | Levanta el proyecto y lo reinicia al guardar cambios |
 | `npm run test` | Corre los tests |
 | `npm run lint` | Revisa el estilo del código |
 
-Para colaborar, leé primero la [guía de contribución](CONTRIBUTING.md).
+| Producción | Qué hace |
+|---|---|
+| `npm run host` | Levanta los servicios, o los recarga si ya estaban corriendo |
+| `npm run host:stop` | Los detiene |
+| `npm run host:logs` | Muestra los logs en vivo |
+
+Los de producción usan [pm2](https://pm2.keymetrics.io/), que mantiene los servicios
+corriendo aunque se cierre la terminal. Se instala una sola vez: `npm install -g pm2`.
+
+## Más información
+
+- [Backend](backend/README.md)
+- [Frontend](frontend/README.md)
+- [Guía de contribución](CONTRIBUTING.md)
