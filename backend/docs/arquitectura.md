@@ -1,9 +1,9 @@
 # Arquitectura del server
 
 El server es un **monolito modular por dominio**: cada dominio vive en su carpeta dentro de
-`server/app/modules/` y adentro tiene sólo las capas que necesita. La composición (crear la
-app y montar los routers) queda en `server/app/main.py`; lo transversal, en
-`server/app/core/`.
+`backend/app/modules/` y adentro tiene sólo las capas que necesita. La composición (crear la
+app y montar los routers) queda en `backend/app/main.py`; lo transversal, en
+`backend/app/core/`.
 
 ## Capas por módulo
 
@@ -23,7 +23,7 @@ No se crean archivos vacíos «por si acaso»: cada capa aparece cuando el issue
 La clave del desacople es que las dependencias van en un solo sentido:
 
 ```
-# Rutas relativas a server/app/
+# Rutas relativas a backend/app/
 main.py ──> modules/*/router.py ──> modules/*/service.py ──> modules/*/repository.py
                                           │
                                           └──> modules/*/<cliente>.py ──> servicio externo
@@ -54,12 +54,12 @@ modules/a ──> modules/b (NO): si hace falta, se pasa por service o por un co
 
 ## Tests
 
-El árbol de `server/tests/` espeja el de `server/app/`: cada módulo trae sus tests al lado de
+El árbol de `backend/tests/` espeja el de `backend/app/`: cada módulo trae sus tests al lado de
 su carpeta. Nadie toca los tests de otro módulo.
 
 ## Nota sobre los issues
 
 Algunos issues describen la estructura con capas en la raíz (`routes/`, `services/`,
 `models/`, `config.py`). Esa redacción se interpreta como **capas internas de cada
-dominio**: la configuración vive en `core/config.py` y las carpetas de nivel superior siguen
-siendo `server/`, `frontend/` y `docs/`.
+dominio**: la configuración vive en `core/config.py` y las carpetas de nivel superior son
+`backend/` y `frontend/`, cada una con su propia documentación.

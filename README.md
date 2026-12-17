@@ -7,132 +7,13 @@ misma máquina (Ollama), y la interfaz web consume el server.
 
 ```
 compalab/
-├── server/     # backend FastAPI (módulos por dominio)
-├── frontend/   # interfaz web (estructura inicial)
-└── docs/       # notas y decisiones de diseño
+├── backend/    # server FastAPI (módulos por dominio)
+└── frontend/   # interfaz web (estructura inicial)
 ```
 
-La convención de módulos, capas y dependencias del server está en
-[docs/arquitectura.md](docs/arquitectura.md).
+Cada carpeta tiene su propio README y su documentación:
 
-## Requisitos
+- [backend/README.md](backend/README.md): instalación, configuración, uso y tests del server.
+- [frontend/README.md](frontend/README.md): interfaz web.
 
-- [uv](https://docs.astral.sh/uv/) (maneja Python y las dependencias)
-- [Ollama](https://ollama.com/) para el core de IA local
-- Git
-
-Python no hace falta instalarlo a mano: `uv` lo resuelve (se necesita 3.12 o superior).
-
-## Instalación
-
-```bash
-git clone git@github.com:code-pro-lab/compalab.git
-cd compalab/server
-uv sync
-```
-
-`uv sync` crea el entorno virtual e instala todas las dependencias.
-
-## Levantar el core de IA
-
-1. Iniciá Ollama (si no corre como servicio):
-
-   ```bash
-   ollama serve
-   ```
-
-2. Descargá el modelo que vas a usar:
-
-   ```bash
-   ollama pull qwen3.5:4b
-   ```
-
-3. Verificá que responda en `localhost`:
-
-   ```bash
-   curl http://localhost:11434/api/tags
-   ```
-
-Ollama escucha sólo en `localhost:11434`: el único que se comunica con él es el server.
-
-## Configuración
-
-```bash
-cd server
-cp .env.example .env
-```
-
-Variables principales (ver `.env.example`):
-
-| Variable | Uso |
-|---|---|
-| `IA_BASE_URL` | URL del core de IA (`http://localhost:11434`) |
-| `SERVER_PORT` | Puerto del server (`8000`) |
-| `JWT_SECRET` | Clave para firmar sesiones (se usa en el módulo de usuarios) |
-| `IA_DEFAULT_MODEL` | Modelo por defecto de los compañeros |
-| `MAX_CONTEXT_MESSAGES` | Mensajes de contexto que se conservan |
-| `IA_FAKE_RESPONSES` | Respuestas fijas mientras la IA no está lista |
-
-El `.env` es local de cada máquina y no se versiona.
-
-## Levantar el server
-
-```bash
-cd server
-uv run uvicorn app.main:app --reload --port 8000
-```
-
-Verificación rápida:
-
-```bash
-curl http://localhost:8000/api/health
-# {"status":"ok"}
-```
-
-La documentación interactiva de la API queda en `http://localhost:8000/docs`.
-
-## Probar la IA desde la terminal
-
-```bash
-cd server
-uv run python -m scripts.check_ia "Hola, ¿quién sos?"
-```
-
-El script usa la configuración del `.env` y muestra la respuesta del modelo.
-
-## Tests y lint
-
-```bash
-cd server
-uv run pytest
-uv run ruff check .
-```
-
-Los tests del cliente de IA no necesitan Ollama corriendo: usan un transporte simulado.
-
-## Evitar las cachés de Python en el árbol
-
-`__pycache__`, `.pytest_cache` y `.ruff_cache` se crean solas al correr tests o el server y
-ensucian el explorador del IDE. Git ya las ignora, pero para que ni siquiera se escriban
-adentro del repo alcanza con redirigir la caché de bytecode:
-
-```bash
-export PYTHONPYCACHEPREFIX="$HOME/.cache/compalab-pycache"
-```
-
-Va en el shell (o en el script que levanta el server), no en `server/.env`: ese archivo lo
-lee la aplicación con pydantic, no el intérprete de Python.
-
-## Problemas comunes
-
-- **`uv: command not found`**: instalá uv y asegurate de que `~/.local/bin` esté en el
-  `PATH`.
-- **`Connection refused` contra `localhost:11434`**: Ollama no está corriendo; ejecutá
-  `ollama serve`.
-- **El modelo no existe**: descargalo con `ollama pull <modelo>` y revisá que el nombre
-  coincida con `IA_DEFAULT_MODEL`.
-- **Respuesta vacía o `IaClientError: ... sin contenido`**: el modelo razona antes de
-  responder y agotó `max_tokens`. Subí el máximo o desactivá el razonamiento
-  (`think=False` en la configuración de la llamada).
-- **Timeout**: los modelos locales pueden tardar; el cliente espera hasta 120 s.
-- **No lee el `.env`**: ejecutá los comandos desde `server/`, que es donde se busca.
+Para colaborar, leé primero la [guía de contribución](CONTRIBUTING.md).
