@@ -5,7 +5,7 @@
 
 ## Contexto
 
-`docs/arquitectura.md` dice que `modules/a` no depende de `modules/b` y que, si hace falta,
+`backend/docs/arquitectura.md` dice que `modules/a` no depende de `modules/b` y que, si hace falta,
 «se pasa por service o por un contrato común». El chat necesita del compañero (datos y
 armado del prompt) y del cliente de IA, que viven en otros módulos.
 

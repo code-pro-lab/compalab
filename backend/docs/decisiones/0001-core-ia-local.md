@@ -12,7 +12,7 @@ externos. El issue pide elegir uno, instalarlo y que el server sea su único cli
 ## Decisión
 
 Usar **Ollama** como core de IA local, en `http://localhost:11434`, y hablarle por HTTP desde
-`server/app/modules/ia/ia_client.py`.
+`backend/app/modules/ia/ia_client.py`.
 
 ## Motivo
 
