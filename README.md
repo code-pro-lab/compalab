@@ -93,6 +93,45 @@ Si el core de IA no responde, `health` contesta `503` con `{"status":"ok","ia":"
 
 La documentación interactiva de la API queda en `http://localhost:8000/docs`.
 
+## Endpoints de la API
+
+Todo lo que no es front vive bajo `/api` (el detalle interactivo está en `/docs`):
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /api/health` | Estado del server y del core de IA |
+| `GET /api/modelos` | Modelos que expone el core de IA |
+| `POST /api/chat` | Conversa con un compañero y responde por streaming (SSE) |
+
+```bash
+# modelos disponibles (lista vacía es válida)
+curl http://localhost:8000/api/modelos
+# {"modelos":["qwen3.5:4b"]}
+
+# chat por streaming: -N desactiva el buffer de curl
+curl -N -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"conversation_id": 1, "message": "Hola, ¿quién sos?"}'
+```
+
+La respuesta del chat es `text/event-stream` con eventos `token` (cada fragmento), `done` al
+terminar y `error` si la IA se corta a mitad de la respuesta. Antes de abrir el stream, los
+errores vuelven como JSON: `400` mensaje vacío, `404` conversación inexistente, `409`
+compañero inactivo y `502`/`503`/`504` si el core de IA responde mal, no está o tarda
+demasiado.
+
+### Datos en memoria
+
+Hasta #33 no hay base de datos: los compañeros de ejemplo y el historial viven en memoria y
+se pierden al reiniciar el server. Conversaciones sembradas: `1 → Lucía`, `2 → Tomás` y
+`3 → Nina` (inactiva, responde `409`). A la IA se le mandan los últimos
+`MAX_CONTEXT_MESSAGES` mensajes de la conversación.
+
+### Front
+
+`/` sirve `frontend/index.html`, un placeholder hasta que se defina la tecnología del front.
+El mount de estáticos va al final, así que `/api` y `/docs` siguen funcionando.
+
 ## Probar la IA desde la terminal
 
 ```bash
