@@ -14,6 +14,12 @@ class Message(BaseModel):
     content: str
 
 
+class ModelsResponse(BaseModel):
+    """Listado de modelos disponibles en el core de IA."""
+
+    modelos: list[str]
+
+
 class CompanionConfig(BaseModel):
     """Configuración de un compañero para una llamada puntual al core de IA.
 

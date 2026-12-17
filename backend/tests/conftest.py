@@ -1,11 +1,14 @@
 """Fixtures compartidas de los tests."""
 
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager
 
 import httpx2
 import pytest
+from fastapi.testclient import TestClient
 
+from app.main import create_app
+from app.modules.ia.dependencies import get_ia_client
 from app.modules.ia.ia_client import IaClient
 
 
@@ -29,3 +32,48 @@ def ia_client() -> Callable[..., object]:
             )
 
     return build
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    """Cliente HTTP de la app para tests de endpoints."""
+    with TestClient(create_app()) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def ia_handler(client: TestClient) -> Callable[..., list[httpx2.Request]]:
+    """Reemplaza el core de IA de la app por un transporte simulado.
+
+    Devuelve una función que instala el handler del test y retorna la lista de
+    requests que reciba el cliente de IA.
+    """
+
+    def install(
+        handler: Callable[[httpx2.Request], httpx2.Response],
+        fake_responses: bool = False,
+        max_context_messages: int = 10,
+    ) -> list[httpx2.Request]:
+        requests: list[httpx2.Request] = []
+
+        def record(request: httpx2.Request) -> httpx2.Response:
+            requests.append(request)
+            return handler(request)
+
+        async def override() -> AsyncIterator[IaClient]:
+            http = httpx2.AsyncClient(transport=httpx2.MockTransport(record))
+            ia = IaClient(
+                "http://ia.local",
+                max_context_messages=max_context_messages,
+                http_client=http,
+                fake_responses=fake_responses,
+            )
+            try:
+                yield ia
+            finally:
+                await ia.aclose()
+
+        client.app.dependency_overrides[get_ia_client] = override
+        return requests
+
+    return install
