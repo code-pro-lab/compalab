@@ -1,138 +1,47 @@
 # Compalab
 
-Compañeros virtuales con IA local: el server FastAPI habla con un core de IA que corre en la
-misma máquina (Ollama), y la interfaz web consume el server.
+Compañeros virtuales con IA que corre en la propia máquina.
 
-## Estructura del repositorio
+## Empezar
 
-```
-compalab/
-├── server/     # backend FastAPI (módulos por dominio)
-├── frontend/   # interfaz web (estructura inicial)
-└── docs/       # notas y decisiones de diseño
-```
-
-La convención de módulos, capas y dependencias del server está en
-[docs/arquitectura.md](docs/arquitectura.md).
-
-## Requisitos
-
-- [uv](https://docs.astral.sh/uv/) (maneja Python y las dependencias)
-- [Ollama](https://ollama.com/) para el core de IA local
-- Git
-
-Python no hace falta instalarlo a mano: `uv` lo resuelve (se necesita 3.12 o superior).
-
-## Instalación
+Necesitás [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) y
+[Ollama](https://ollama.com/).
 
 ```bash
 git clone git@github.com:code-pro-lab/compalab.git
-cd compalab/server
-uv sync
+cd compalab
+cp backend/.env.example backend/.env
+ollama pull qwen3.5:4b
+npm run setup
+npm run dev
 ```
 
-`uv sync` crea el entorno virtual e instala todas las dependencias.
+- Web: `http://localhost:5173`
+- API: `http://localhost:8000` (documentación en `/docs`)
 
-## Levantar el core de IA
+## Comandos
 
-1. Iniciá Ollama (si no corre como servicio):
+Se ejecutan siempre desde la raíz.
 
-   ```bash
-   ollama serve
-   ```
-
-2. Descargá el modelo que vas a usar:
-
-   ```bash
-   ollama pull qwen3.5:4b
-   ```
-
-3. Verificá que responda en `localhost`:
-
-   ```bash
-   curl http://localhost:11434/api/tags
-   ```
-
-Ollama escucha sólo en `localhost:11434`: el único que se comunica con él es el server.
-
-## Configuración
-
-```bash
-cd server
-cp .env.example .env
-```
-
-Variables principales (ver `.env.example`):
-
-| Variable | Uso |
+| Desarrollo | Qué hace |
 |---|---|
-| `IA_BASE_URL` | URL del core de IA (`http://localhost:11434`) |
-| `SERVER_PORT` | Puerto del server (`8000`) |
-| `JWT_SECRET` | Clave para firmar sesiones (se usa en el módulo de usuarios) |
-| `IA_DEFAULT_MODEL` | Modelo por defecto de los compañeros |
-| `MAX_CONTEXT_MESSAGES` | Mensajes de contexto que se conservan |
-| `IA_FAKE_RESPONSES` | Respuestas fijas mientras la IA no está lista |
+| `npm run setup` | Instala las dependencias |
+| `npm run dev` | Levanta back y front, y los actualiza al guardar cambios |
+| `npm run dev:back` / `npm run dev:front` | Levanta uno solo |
+| `npm run test` | Corre los tests |
+| `npm run lint` | Revisa el estilo del código |
 
-El `.env` es local de cada máquina y no se versiona.
+| Producción | Qué hace |
+|---|---|
+| `npm run host` | Compila el front y levanta los servicios, o los recarga si ya estaban corriendo |
+| `npm run host:stop` | Los detiene |
+| `npm run host:logs` | Muestra los logs en vivo |
 
-## Levantar el server
+Los de producción usan [pm2](https://pm2.keymetrics.io/), que mantiene los servicios
+corriendo aunque se cierre la terminal. Se instala una sola vez: `npm install -g pm2`.
 
-```bash
-cd server
-uv run uvicorn app.main:app --reload --port 8000
-```
+## Más información
 
-Verificación rápida:
-
-```bash
-curl http://localhost:8000/api/health
-# {"status":"ok"}
-```
-
-La documentación interactiva de la API queda en `http://localhost:8000/docs`.
-
-## Probar la IA desde la terminal
-
-```bash
-cd server
-uv run python -m scripts.check_ia "Hola, ¿quién sos?"
-```
-
-El script usa la configuración del `.env` y muestra la respuesta del modelo.
-
-## Tests y lint
-
-```bash
-cd server
-uv run pytest
-uv run ruff check .
-```
-
-Los tests del cliente de IA no necesitan Ollama corriendo: usan un transporte simulado.
-
-## Evitar las cachés de Python en el árbol
-
-`__pycache__`, `.pytest_cache` y `.ruff_cache` se crean solas al correr tests o el server y
-ensucian el explorador del IDE. Git ya las ignora, pero para que ni siquiera se escriban
-adentro del repo alcanza con redirigir la caché de bytecode:
-
-```bash
-export PYTHONPYCACHEPREFIX="$HOME/.cache/compalab-pycache"
-```
-
-Va en el shell (o en el script que levanta el server), no en `server/.env`: ese archivo lo
-lee la aplicación con pydantic, no el intérprete de Python.
-
-## Problemas comunes
-
-- **`uv: command not found`**: instalá uv y asegurate de que `~/.local/bin` esté en el
-  `PATH`.
-- **`Connection refused` contra `localhost:11434`**: Ollama no está corriendo; ejecutá
-  `ollama serve`.
-- **El modelo no existe**: descargalo con `ollama pull <modelo>` y revisá que el nombre
-  coincida con `IA_DEFAULT_MODEL`.
-- **Respuesta vacía o `IaClientError: ... sin contenido`**: el modelo razona antes de
-  responder y agotó `max_tokens`. Subí el máximo o desactivá el razonamiento
-  (`think=False` en la configuración de la llamada).
-- **Timeout**: los modelos locales pueden tardar; el cliente espera hasta 120 s.
-- **No lee el `.env`**: ejecutá los comandos desde `server/`, que es donde se busca.
+- [Backend](backend/README.md)
+- [Frontend](frontend/README.md)
+- [Guía de contribución](CONTRIBUTING.md)
