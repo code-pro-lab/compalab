@@ -24,6 +24,10 @@ class IaTimeoutError(IaClientError):
     """El core de IA tardó demasiado en responder."""
 
 
+class IaEmptyResponseError(IaClientError):
+    """El core de IA terminó la respuesta sin devolver contenido."""
+
+
 class IaClient:
     """Cliente sin estado de IA: cada llamada recibe su propia configuración."""
 
@@ -90,7 +94,9 @@ class IaClient:
                 "el core de IA devolvió una respuesta inválida"
             ) from exc
         if not content:
-            raise IaClientError("el core de IA devolvió una respuesta sin contenido")
+            raise IaEmptyResponseError(
+                "el core de IA devolvió una respuesta sin contenido"
+            )
         return content
 
     async def chat_stream(
@@ -110,6 +116,7 @@ class IaClient:
             return
 
         payload = self._build_payload(config, messages, stream=True)
+        emitted = False
         try:
             async with self._http.stream(
                 "POST", f"{self._base_url}/api/chat", json=payload
@@ -130,13 +137,18 @@ class IaClient:
                         )
                     content = (chunk.get("message") or {}).get("content")
                     if content:
+                        emitted = True
                         yield content
                     if chunk.get("done"):
-                        return
+                        break
         except httpx2.TimeoutException as exc:
             raise IaTimeoutError("el core de IA tardó demasiado en responder") from exc
         except httpx2.HTTPError as exc:
             raise IaUnavailableError("el core de IA no está disponible") from exc
+        if not emitted:
+            raise IaEmptyResponseError(
+                "el core de IA terminó la respuesta sin devolver contenido"
+            )
 
     async def list_models(self) -> list[str]:
         """Lista los modelos disponibles en el core de IA."""

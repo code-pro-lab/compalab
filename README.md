@@ -172,8 +172,8 @@ lee la aplicación con pydantic, no el intérprete de Python.
   `ollama serve`.
 - **El modelo no existe**: descargalo con `ollama pull <modelo>` y revisá que el nombre
   coincida con `IA_DEFAULT_MODEL`.
-- **Respuesta vacía o `IaClientError: ... sin contenido`**: el modelo razona antes de
-  responder y agotó `max_tokens`. Subí el máximo o desactivá el razonamiento
-  (`think=False` en la configuración de la llamada).
+- **Respuesta vacía o `El core de IA no devolvió contenido`**: el modelo razona antes de
+  responder y agotó `max_tokens`. El chat de compañeros ya pide `think=False`; si usás el
+  cliente directo con un modelo pensante, subí el máximo o desactivá el razonamiento.
 - **Timeout**: los modelos locales pueden tardar; el cliente espera hasta 120 s.
 - **No lee el `.env`**: ejecutá los comandos desde `server/`, que es donde se busca.

@@ -8,6 +8,7 @@ import pytest
 from app.modules.ia.ia_client import (
     IaClient,
     IaClientError,
+    IaEmptyResponseError,
     IaTimeoutError,
     IaUnavailableError,
 )
@@ -227,6 +228,24 @@ async def test_chat_stream_falla_con_linea_invalida(ia_client) -> None:
 
     async with ia_client(handler) as client:
         with pytest.raises(IaClientError):
+            async for _ in client.chat_stream(_config(), []):
+                pass
+
+
+async def test_chat_stream_falla_si_no_hay_contenido(ia_client) -> None:
+    """Un stream sin contenido (sólo razonamiento) se reporta como respuesta vacía."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        lines = [
+            json.dumps(
+                {"message": {"content": "", "thinking": "pensando"}, "done": False}
+            ),
+            json.dumps({"message": {"content": ""}, "done": True}),
+        ]
+        return httpx2.Response(200, content=("\n".join(lines) + "\n").encode())
+
+    async with ia_client(handler) as client:
+        with pytest.raises(IaEmptyResponseError):
             async for _ in client.chat_stream(_config(), []):
                 pass
 

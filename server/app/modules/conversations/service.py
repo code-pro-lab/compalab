@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from app.modules.companions.prompt_builder import build_system_prompt
 from app.modules.companions.service import get_companion
 from app.modules.conversations.repository import ConversationRepository
-from app.modules.ia.ia_client import IaClient, IaClientError
+from app.modules.ia.ia_client import IaClient, IaEmptyResponseError
 from app.modules.ia.schemas import CompanionConfig, Message
 
 
@@ -85,6 +85,9 @@ async def start_chat(
         max_tokens=companion.max_tokens,
         system_prompt=build_system_prompt(companion),
         companion_name=companion.nombre,
+        # Los compañeros usan presupuestos cortos: sin razonamiento, el modelo
+        # responde antes de agotar max_tokens pensando.
+        think=False,
     )
 
     stream = ia.chat_stream(config, history)
@@ -92,7 +95,9 @@ async def start_chat(
         first_token = await anext(stream)
     except StopAsyncIteration as exc:
         await stream.aclose()
-        raise IaClientError("el core de IA devolvió una respuesta inválida") from exc
+        raise IaEmptyResponseError(
+            "el core de IA terminó la respuesta sin devolver contenido"
+        ) from exc
     except BaseException:
         await stream.aclose()
         raise

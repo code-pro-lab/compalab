@@ -50,6 +50,35 @@ def test_chat_streamea_por_partes(client, ia_handler) -> None:
     assert "".join(tokens) == "Hola, soy Lucía, esta es una respuesta de prueba"
 
 
+def test_chat_desactiva_el_razonamiento(client, ia_handler) -> None:
+    """El chat pide al core sin razonamiento para no gastar max_tokens pensando."""
+    requests = ia_handler(lambda request: _ndjson("Hola"))
+
+    client.post("/api/chat", json={"conversation_id": 1, "message": "Hola"})
+
+    assert json.loads(requests[0].content)["think"] is False
+
+
+def test_respuesta_sin_contenido_da_502_claro(client, ia_handler) -> None:
+    """Si el modelo sólo razona y no responde, el 502 explica que no hubo contenido."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        lines = [
+            json.dumps(
+                {"message": {"content": "", "thinking": "pensando"}, "done": False}
+            ),
+            json.dumps({"message": {"content": ""}, "done": True}),
+        ]
+        return httpx2.Response(200, content=("\n".join(lines) + "\n").encode())
+
+    ia_handler(handler)
+
+    response = client.post("/api/chat", json={"conversation_id": 1, "message": "Hola"})
+
+    assert response.status_code == 502
+    assert response.json() == {"detail": "El core de IA no devolvió contenido"}
+
+
 def test_el_segundo_mensaje_ve_el_primero(client, ia_handler) -> None:
     """El historial guardado viaja como contexto en la siguiente llamada."""
     requests = ia_handler(lambda request: _ndjson("respuesta"))

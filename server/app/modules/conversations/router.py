@@ -21,6 +21,7 @@ from app.modules.ia.dependencies import get_ia_client
 from app.modules.ia.ia_client import (
     IaClient,
     IaClientError,
+    IaEmptyResponseError,
     IaTimeoutError,
     IaUnavailableError,
 )
@@ -83,7 +84,7 @@ async def _events(stream: ChatStream) -> AsyncIterator[str]:
         400: {"description": "El mensaje no puede estar vacío"},
         404: {"description": "No existe la conversación"},
         409: {"description": "El compañero está inactivo"},
-        502: {"description": "El core de IA devolvió una respuesta inválida"},
+        502: {"description": "El core de IA devolvió una respuesta inválida o vacía"},
         503: {"description": "El core de IA no está disponible"},
         504: {"description": "El core de IA tardó demasiado en responder"},
     },
@@ -111,6 +112,10 @@ async def chat(
     except IaUnavailableError as exc:
         raise HTTPException(
             status_code=503, detail="El core de IA no está disponible"
+        ) from exc
+    except IaEmptyResponseError as exc:
+        raise HTTPException(
+            status_code=502, detail="El core de IA no devolvió contenido"
         ) from exc
     except IaClientError as exc:
         raise HTTPException(
