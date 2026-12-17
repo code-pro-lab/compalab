@@ -16,7 +16,8 @@ npm run setup
 npm run dev
 ```
 
-La API queda en `http://localhost:8000` y su documentación en `http://localhost:8000/docs`.
+- Web: `http://localhost:5173`
+- API: `http://localhost:8000` (documentación en `/docs`)
 
 ## Comandos
 
@@ -25,13 +26,14 @@ Se ejecutan siempre desde la raíz.
 | Desarrollo | Qué hace |
 |---|---|
 | `npm run setup` | Instala las dependencias |
-| `npm run dev` | Levanta el proyecto y lo reinicia al guardar cambios |
+| `npm run dev` | Levanta back y front, y los actualiza al guardar cambios |
+| `npm run dev:back` / `npm run dev:front` | Levanta uno solo |
 | `npm run test` | Corre los tests |
 | `npm run lint` | Revisa el estilo del código |
 
 | Producción | Qué hace |
 |---|---|
-| `npm run host` | Levanta los servicios, o los recarga si ya estaban corriendo |
+| `npm run host` | Compila el front y levanta los servicios, o los recarga si ya estaban corriendo |
 | `npm run host:stop` | Los detiene |
 | `npm run host:logs` | Muestra los logs en vivo |
 
