@@ -38,8 +38,8 @@ def get_conversation_repository(request: Request) -> ConversationRepository:
 
 
 def _sse(event: str, data: dict) -> str:
-    """Formatea un evento SSE."""
-    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+    """Formatea un evento SSE (UTF-8 sin escapar acentos)."""
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
 async def _events(stream: ChatStream) -> AsyncIterator[str]:

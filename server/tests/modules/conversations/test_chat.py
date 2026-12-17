@@ -79,6 +79,16 @@ def test_respuesta_sin_contenido_da_502_claro(client, ia_handler) -> None:
     assert response.json() == {"detail": "El core de IA no devolvió contenido"}
 
 
+def test_los_tokens_sse_no_escapan_los_acentos(client, ia_handler) -> None:
+    """El SSE viaja en UTF-8: los acentos se leen tal cual en curl o Swagger."""
+    ia_handler(lambda request: _ndjson("¡Hola! ¿cómo estás?"))
+
+    response = client.post("/api/chat", json={"conversation_id": 1, "message": "Hola"})
+
+    assert "ó" in response.text
+    assert "\\u00f3" not in response.text
+
+
 def test_el_segundo_mensaje_ve_el_primero(client, ia_handler) -> None:
     """El historial guardado viaja como contexto en la siguiente llamada."""
     requests = ia_handler(lambda request: _ndjson("respuesta"))
