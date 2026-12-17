@@ -15,6 +15,11 @@ hay base de datos (#33 la trae) ni se quieren sumar dependencias para el streami
 - El cliente de IA expone `chat_stream`: contra Ollama real lee el NDJSON con `stream=true` y
   emite `message.content`; con `IA_FAKE_RESPONSES` parte la respuesta fija en palabras con una
   pausa entre cada una.
+- El chat pide `think=False` al core: los compañeros usan `max_tokens` cortos y el
+  razonamiento los agotaría antes de responder. Un stream que termina sin contenido se
+  informa como `502` «El core de IA no devolvió contenido».
+- Los eventos SSE se serializan en UTF-8 (`ensure_ascii=False`): los acentos llegan tal cual
+  a `curl` o Swagger.
 - Compañeros y conversaciones se siembran en memoria; el historial es
   `dict[int, list[ChatMessage]]` por conversación, sin persistencia.
 - Se pide el **primer token** antes de crear la respuesta: si la IA falla ahí, el endpoint
