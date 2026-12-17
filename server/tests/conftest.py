@@ -52,6 +52,7 @@ def ia_handler(client: TestClient) -> Callable[..., list[httpx2.Request]]:
     def install(
         handler: Callable[[httpx2.Request], httpx2.Response],
         fake_responses: bool = False,
+        max_context_messages: int = 10,
     ) -> list[httpx2.Request]:
         requests: list[httpx2.Request] = []
 
@@ -63,6 +64,7 @@ def ia_handler(client: TestClient) -> Callable[..., list[httpx2.Request]]:
             http = httpx2.AsyncClient(transport=httpx2.MockTransport(record))
             ia = IaClient(
                 "http://ia.local",
+                max_context_messages=max_context_messages,
                 http_client=http,
                 fake_responses=fake_responses,
             )
