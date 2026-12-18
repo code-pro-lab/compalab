@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { login } from '../../services/auth'
 
 function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [mensaje, setMensaje] = useState('')
+  const [error, setError] = useState('')
 
   return (
     <div className="login">
@@ -11,9 +13,19 @@ function Login() {
       <h2>Iniciar sesión</h2>
 
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
-          setMensaje(`Entrando como ${username}`)
+          setMensaje('')
+          setError('')
+
+          try {
+            const respuesta = await login(username, password)
+            setMensaje(`Bienvenido, ${respuesta.usuario} (${respuesta.rol})`)
+          } catch (error) {
+            if (error instanceof Error) {
+              setError(error.message)
+            }
+          }
         }}
       >
         <label htmlFor="username">Usuario</label>
@@ -36,6 +48,7 @@ function Login() {
       </form>
 
       <p>{mensaje}</p>
+      <p>{error}</p>
       <p>¿No tenés cuenta? Registrate</p>
     </div>
   )
