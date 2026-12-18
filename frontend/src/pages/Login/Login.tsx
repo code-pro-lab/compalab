@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { login } from '../../services/auth'
+import styles from './Login.module.css'
 
 function Login() {
   const [username, setUsername] = useState('')
@@ -8,11 +9,12 @@ function Login() {
   const [error, setError] = useState('')
 
   return (
-    <div className="login">
+    <div className={styles.login}>
       <h1>CompaLab</h1>
       <h2>Iniciar sesión</h2>
 
       <form
+        className={styles.form}
         onSubmit={async (e) => {
           e.preventDefault()
           setMensaje('')
@@ -47,8 +49,8 @@ function Login() {
         <button type="submit">Entrar</button>
       </form>
 
-      <p>{mensaje}</p>
-      <p>{error}</p>
+      <p className={styles.exito}>{mensaje}</p>
+      <p className={styles.error}>{error}</p>
       <p>¿No tenés cuenta? Registrate</p>
     </div>
   )

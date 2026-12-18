@@ -1,0 +1,21 @@
+.login {
+  max-width: 360px;
+  margin: 4rem auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.exito {
+  color: green;
+}
+
+.error {
+  color: crimson;
+}
