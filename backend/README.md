@@ -21,7 +21,7 @@ Va en `backend/.env`, que no se versiona.
 
 ## API
 
-Todo vive bajo `/api` (el detalle interactivo está en `/docs`):
+Todo vive bajo `/api` (el detalle interactivo está en `/api/docs`):
 
 | Método y ruta | Qué hace |
 |---|---|

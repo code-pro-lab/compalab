@@ -10,7 +10,14 @@ from app.modules.ia.router import router as ia_router
 
 def create_app() -> FastAPI:
     """Crea la aplicación y monta los routers de cada módulo bajo /api."""
-    application = FastAPI(title="Compalab API", version="0.1.0")
+    # La documentación vive bajo /api: el túnel de producción solo enruta ese prefijo.
+    application = FastAPI(
+        title="Compalab API",
+        version="0.1.0",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url="/api/redoc",
+    )
     # Una instancia por app: el historial en memoria no se comparte entre tests.
     application.state.conversations = ConversationRepository()
     application.include_router(health_router, prefix="/api")

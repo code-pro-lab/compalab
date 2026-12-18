@@ -78,7 +78,7 @@ def test_modo_prueba_informa_ia_ok(
 
 def test_documenta_la_respuesta_503(client: TestClient) -> None:
     """La respuesta de error queda documentada en OpenAPI."""
-    respuestas = client.get("/openapi.json").json()["paths"]["/api/health"]["get"][
+    respuestas = client.get("/api/openapi.json").json()["paths"]["/api/health"]["get"][
         "responses"
     ]
 

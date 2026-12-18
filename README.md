@@ -17,7 +17,7 @@ npm run dev
 ```
 
 - Web: `http://localhost:5173`
-- API: `http://localhost:8000` (documentación en `/docs`)
+- API: `http://localhost:8000` (documentación en `/api/docs`)
 
 ## Comandos
 
