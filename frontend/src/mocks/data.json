@@ -1,0 +1,147 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "username": "admin_rrhh",
+      "email": "admin@compalab.local",
+      "rol": "admin",
+      "activo": true,
+      "fecha_creacion": "2026-12-01T09:00:00"
+    },
+    {
+      "id": 2,
+      "username": "fede_usuario",
+      "email": "usuario@compalab.local",
+      "rol": "usuario",
+      "activo": true,
+      "fecha_creacion": "2026-12-05T14:30:00"
+    }
+  ],
+  "companeros": [
+    {
+      "id": 1,
+      "nombre": "Pingüinni",
+      "cargo": "Asistente de la Academia",
+      "edad": 25,
+      "avatar": null,
+      "caracter": "amable y paciente",
+      "tono": "cercano e informal",
+      "reglas": "No escribe código; solo explica conceptos con palabras",
+      "instrucciones_extra": null,
+      "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+      "temperatura": 0.7,
+      "max_tokens": 4096,
+      "activo": true,
+      "responsable_id": 1,
+      "fecha_creacion": "2026-12-02T10:00:00"
+    },
+    {
+      "id": 2,
+      "nombre": "Lucía",
+      "cargo": "Recepcionista",
+      "edad": 30,
+      "avatar": null,
+      "caracter": "cálida y organizada",
+      "tono": "formal y amable",
+      "reglas": "Solo comparte el contacto público de la academia, nunca teléfonos personales",
+      "instrucciones_extra": "Saluda siempre por el nombre si lo conoce",
+      "modelo": "qwen3:4b-instruct-2507-q4_K_M",
+      "temperatura": 0.5,
+      "max_tokens": 2048,
+      "activo": true,
+      "responsable_id": 1,
+      "fecha_creacion": "2026-12-03T11:15:00"
+    },
+    {
+      "id": 3,
+      "nombre": "Tomás",
+      "cargo": "Soporte técnico",
+      "edad": 35,
+      "avatar": null,
+      "caracter": "preciso y directo",
+      "tono": "técnico",
+      "reglas": "Si no sabe la respuesta, lo dice y deriva a un humano",
+      "instrucciones_extra": null,
+      "modelo": "llama3.2:3b",
+      "temperatura": 0.3,
+      "max_tokens": 4096,
+      "activo": false,
+      "responsable_id": 1,
+      "fecha_creacion": "2026-12-04T16:45:00"
+    }
+  ],
+  "auditoria": [
+    {
+      "id": 1,
+      "accion": "registro",
+      "detalle": "Usuario 'fede_usuario' registrado con rol 'usuario'",
+      "usuario_id": 2,
+      "companero_id": null,
+      "fecha": "2026-12-05T14:30:00"
+    },
+    {
+      "id": 2,
+      "accion": "companero_creado",
+      "detalle": "Compañero 'Pingüinni' creado por admin 'admin_rrhh'",
+      "usuario_id": 1,
+      "companero_id": 1,
+      "fecha": "2026-12-02T10:00:00"
+    },
+    {
+      "id": 3,
+      "accion": "companero_creado",
+      "detalle": "Compañero 'Lucía' creado por admin 'admin_rrhh'",
+      "usuario_id": 1,
+      "companero_id": 2,
+      "fecha": "2026-12-03T11:15:00"
+    },
+    {
+      "id": 4,
+      "accion": "companero_creado",
+      "detalle": "Compañero 'Tomás' creado por admin 'admin_rrhh'",
+      "usuario_id": 1,
+      "companero_id": 3,
+      "fecha": "2026-12-04T16:45:00"
+    },
+    {
+      "id": 5,
+      "accion": "companero_editado",
+      "detalle": "Compañero ID 2 editado por admin 'admin_rrhh'",
+      "usuario_id": 1,
+      "companero_id": 2,
+      "fecha": "2026-12-08T09:20:00"
+    },
+    {
+      "id": 6,
+      "accion": "login",
+      "detalle": "Usuario 'fede_usuario' inició sesión",
+      "usuario_id": 2,
+      "companero_id": null,
+      "fecha": "2026-12-10T08:05:00"
+    },
+    {
+      "id": 7,
+      "accion": "conversacion_creada",
+      "detalle": "Conversación 'Dudas sobre Python' creada con compañero ID 1",
+      "usuario_id": 2,
+      "companero_id": 1,
+      "fecha": "2026-12-10T08:07:00"
+    },
+    {
+      "id": 8,
+      "accion": "mensaje",
+      "detalle": "Mensaje en conversación ID 1 con compañero ID 1",
+      "usuario_id": 2,
+      "companero_id": 1,
+      "fecha": "2026-12-10T08:08:00"
+    },
+    {
+      "id": 9,
+      "accion": "login",
+      "detalle": "Usuario 'admin_rrhh' inició sesión",
+      "usuario_id": 1,
+      "companero_id": null,
+      "fecha": "2026-12-14T10:00:00"
+    }
+  ]
+}
