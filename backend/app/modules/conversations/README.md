@@ -1,6 +1,10 @@
 # conversations
 
-Conversaciones y mensajes: cada conversación pertenece a un usuario y a un compañero. Las
-rutas de chat viven en `router.py`, incluido el streaming SSE del issue #32.
+Conversaciones y mensajes: cada conversación pertenece hoy a un compañero sembrado; el usuario
+dueño todavía no existe. `repository.py` guarda el historial en memoria (se pierde al reiniciar),
+`service.py` valida el turno y arma el stream (`start_chat`), y `router.py` expone `POST /api/chat`
+con streaming SSE.
 
-Capas previstas: `router.py`, `service.py`, `repository.py`, `schemas.py` y `models.py`.
+Capas actuales: `repository.py`, `router.py`, `schemas.py` y `service.py`. No hay `models.py` ni base
+de datos: la persistencia, el historial por usuario y la auditoría siguen previstos para el issue
+#33.

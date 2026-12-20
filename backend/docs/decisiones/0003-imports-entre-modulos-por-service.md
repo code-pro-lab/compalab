@@ -20,6 +20,13 @@ Un módulo puede importar de otro sólo su capa `service` o un adaptador/contrat
 
 Los routers no se importan entre sí: la composición de routers queda en `main.py`.
 
+Excepción registrada: los routers de otros módulos sí importan `ia.dependencies` para recibir el
+cliente de IA por `Depends` (`health/router.py:9` y `conversations/router.py:20`, ambos
+`get_ia_client`; `ia/router.py:8` es del propio módulo). `ia/dependencies.py` es el punto de
+inyección público del módulo: `get_ia_client()` entrega un `IaClient` por request y lo cierra al
+terminar. Por la misma razón se acepta `ia/schemas.py` como contrato de tipos
+(`conversations/service.py:10` importa `CompanionConfig` y `Message`).
+
 ## Motivo
 
 - Evita ciclos y acoplamiento entre endpoints.
@@ -35,7 +42,7 @@ Los routers no se importan entre sí: la composición de routers queda en `main.
 
 ## Consecuencias
 
-- Regla revisable en review: un import cruzado que no sea service o adaptador público es un
-  hallazgo.
+- Regla revisable en review: un import cruzado que no sea `service`, un adaptador público o una
+  de las excepciones registradas arriba es un hallazgo.
 - Si aparece un contrato compartido real, se crea en `core/` o en un módulo dueño; no se
   importa una pieza suelta.
