@@ -66,8 +66,8 @@
 ## Issues
 
 - Título: verbo + resultado (ej. `Corregir el corte de voz al responder`).
-- Debe incluir: qué hacer, criterio de terminado, responsable y etiqueta.
-- Etiquetas: `bug`, `docs`, `frontend`, `animacion`, `investigacion`, `bloqueado`, `buena-primera-tarea`.
+- Cuerpo corto: qué hacer, criterio de terminado y etiqueta.
+- Etiquetas: `enhancement`, `documentation`, `bug`, o la adecuada.
 - Un error encontrado durante otra tarea va en un issue nuevo con `bug`, no en la rama actual.
 - Los issues de investigación no usan rama: se cierran a mano con la conclusión escrita en el issue.
 
