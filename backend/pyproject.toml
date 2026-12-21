@@ -5,9 +5,11 @@ description = "Servidor FastAPI de Compalab"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "bcrypt>=5.1.0",
     "fastapi>=0.168.1",
     "httpx2>=2.18.1",
     "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
     "sqlmodel>=0.0.51",
     "uvicorn[standard]>=0.57.0",
 ]
