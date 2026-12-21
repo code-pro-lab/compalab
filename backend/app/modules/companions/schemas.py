@@ -1,6 +1,9 @@
 """Contratos del módulo de compañeros."""
+from datetime import datetime
 
 from pydantic import BaseModel, Field
+
+from app.modules.companions.models import CompaneroBase
 
 
 class Companion(BaseModel):
@@ -23,3 +26,10 @@ class Companion(BaseModel):
     temperatura: float = Field(ge=0.0, le=2.0)
     max_tokens: int = Field(gt=0)
     activo: bool = True
+
+
+class CompaneroRead(CompaneroBase):
+    id: int
+    responsable_id: int
+    fecha_creacion: datetime
+    model_config = {"from_attributes": True}
