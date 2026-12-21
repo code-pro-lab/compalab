@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
@@ -24,7 +24,7 @@ class CompaneroBase(SQLModel):
 class Companero(CompaneroBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     responsable_id: int = Field(foreign_key="usuario.id")
-    fecha_creacion: datetime = Field(default_factory=datetime.utcnow)
+    fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     responsable: Optional[Usuario] = Relationship()
     conversaciones: List["Conversacion"] = Relationship(back_populates="companero")
