@@ -18,6 +18,29 @@ export async function login(username: string, password: string) {
   }
 }
 
+export async function registrar(username: string, email: string, password: string) {
+  if (username === '' || email === '' || password === '') {
+    throw new Error('Completá todos los campos')
+  }
+
+  const existente = datos.usuarios.find((u) => u.username === username)
+  if (existente) {
+    throw new Error('El usuario ya existe')
+  }
+
+  const nuevo = {
+    id: datos.usuarios.length + 1,
+    username: username,
+    email: email,
+    rol: 'usuario',
+    activo: true,
+    fecha_creacion: new Date().toISOString(),
+  }
+
+  datos.usuarios.push(nuevo)
+  return nuevo
+}
+
 const CLAVE_SESION = 'compalab_sesion'
 
 export type Sesion = {

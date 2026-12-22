@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { login, guardarSesion } from '../../services/auth'
 import styles from './Login.module.css'
+
 
 function Login() {
   const [username, setUsername] = useState('')
@@ -58,7 +59,9 @@ function Login() {
 
       <p className={styles.exito}>{mensaje}</p>
       <p className={styles.error}>{error}</p>
-      <p>¿No tenés cuenta? Registrate</p>
+      <p>
+      ¿No tenés cuenta? <Link to="/registro">Registrate</Link>
+      </p>
     </div>
   )
 }

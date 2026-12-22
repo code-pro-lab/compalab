@@ -1,14 +1,18 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
+
 import Login from './pages/Login/Login'
+import Registro from './pages/Registro/Registro'
 import Panel from './pages/Panel/Panel'
 import Inicio from './pages/Inicio/Inicio'
 import RutaProtegida from './components/RutaProtegida/RutaProtegida'
+
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
         <Route
           path="/inicio"
           element={
