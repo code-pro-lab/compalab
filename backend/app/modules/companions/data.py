@@ -1,4 +1,4 @@
-"""Compañeros de ejemplo sembrados en memoria hasta que exista la base de datos."""
+"""Compañeros de ejemplo sembrados en la base de datos (ver app/core/seed.py)."""
 
 from app.core.config import get_settings
 from app.modules.companions.schemas import Companion

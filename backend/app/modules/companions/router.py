@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session, select
 
 from app.core.database import get_session
@@ -27,8 +27,8 @@ def crear_companero_endpoint(
     edad: int,
     caracter: str,
     tono: str,
-    reglas: str,
     modelo: str,
+    reglas: list[str] = Query(default_factory=list),
     avatar: Optional[str] = None,
     instrucciones_extra: Optional[str] = None,
     temperatura: float = 0.7,
@@ -66,7 +66,7 @@ def crear_companero_endpoint(
         avatar: Optional[str] = None
         caracter: str
         tono: str
-        reglas: str
+        reglas: list[str]
         instrucciones_extra: Optional[str] = None
         modelo: str
         temperatura: float = 0.7
@@ -120,7 +120,7 @@ def editar_companero_endpoint(
     avatar: Optional[str] = None,
     caracter: Optional[str] = None,
     tono: Optional[str] = None,
-    reglas: Optional[str] = None,
+    reglas: Optional[list[str]] = Query(default=None),
     instrucciones_extra: Optional[str] = None,
     modelo: Optional[str] = None,
     temperatura: Optional[float] = None,
@@ -138,18 +138,28 @@ def editar_companero_endpoint(
         avatar: Optional[str] = None
         caracter: Optional[str] = None
         tono: Optional[str] = None
-        reglas: Optional[str] = None
+        reglas: Optional[list[str]] = None
         instrucciones_extra: Optional[str] = None
         modelo: Optional[str] = None
         temperatura: Optional[float] = None
         max_tokens: Optional[int] = None
         activo: Optional[bool] = None
 
-    datos = DatosEdicion(
-        nombre=nombre, cargo=cargo, edad=edad, avatar=avatar, caracter=caracter,
-        tono=tono, reglas=reglas, instrucciones_extra=instrucciones_extra,
-        modelo=modelo, temperatura=temperatura, max_tokens=max_tokens, activo=activo,
-    )
+    cambios = {
+        "nombre": nombre,
+        "cargo": cargo,
+        "edad": edad,
+        "avatar": avatar,
+        "caracter": caracter,
+        "tono": tono,
+        "reglas": reglas,
+        "instrucciones_extra": instrucciones_extra,
+        "modelo": modelo,
+        "temperatura": temperatura,
+        "max_tokens": max_tokens,
+        "activo": activo,
+    }
+    datos = DatosEdicion(**{clave: valor for clave, valor in cambios.items() if valor is not None})
 
     if nombre is not None or cargo is not None:
         companero_actual = session.get(Companero, companero_id)

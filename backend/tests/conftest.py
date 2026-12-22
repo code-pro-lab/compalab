@@ -6,11 +6,14 @@ from contextlib import asynccontextmanager
 import httpx2
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
+from app import main as app_main
+from app.core import database
 from app.core.database import get_session
-from app.main import create_app
+from app.core.seed import sembrar_datos_iniciales as sembrar_en_sesion
 from app.modules.auth import service as auth_service
 from app.modules.ia.dependencies import get_ia_client
 from app.modules.ia.ia_client import IaClient
@@ -41,25 +44,50 @@ def ia_client() -> Callable[..., object]:
 @pytest.fixture(autouse=True)
 def jwt_de_prueba(monkeypatch: pytest.MonkeyPatch) -> None:
     """Firma los tokens con una clave fija, sin depender del .env de cada máquina."""
-    monkeypatch.setattr(auth_service, "SECRET_KEY", "clave-de-prueba-con-mas-de-32-bytes")
+    monkeypatch.setattr(
+        auth_service, "SECRET_KEY", "clave-de-prueba-con-mas-de-32-bytes"
+    )
 
 
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    """Cliente HTTP de la app para tests de endpoints.
+@pytest.fixture(autouse=True)
+def base_de_prueba(monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
+    """Cada test corre contra su propia base SQLite en memoria, vacía.
 
-    Cada test usa su propia base SQLite en memoria, vacía, en lugar de compalab.db.
+    El lifespan crea las tablas en esa base y no siembra datos, para que cada test
+    arranque limpio y nunca toque `compalab.db`.
     """
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     SQLModel.metadata.create_all(engine)
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(app_main, "sembrar_datos_iniciales", lambda: None)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def session(base_de_prueba: Engine) -> Iterator[Session]:
+    """Sesión de SQLModel sobre la base del test."""
+    with Session(base_de_prueba) as sesion:
+        yield sesion
+
+
+@pytest.fixture
+def datos_iniciales(session: Session) -> None:
+    """Siembra el admin, los usuarios y los compañeros en la base del test."""
+    sembrar_en_sesion(session)
+
+
+@pytest.fixture
+def client(base_de_prueba: Engine) -> Iterator[TestClient]:
+    """Cliente HTTP de la app para tests de endpoints."""
 
     def session_de_prueba() -> Iterator[Session]:
-        with Session(engine) as session:
-            yield session
+        with Session(base_de_prueba) as sesion:
+            yield sesion
 
-    app = create_app()
+    app = app_main.create_app()
     app.dependency_overrides[get_session] = session_de_prueba
     with TestClient(app) as test_client:
         yield test_client

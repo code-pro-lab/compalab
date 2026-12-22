@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
-from app.core.database import create_db_and_tables, engine, get_session
+from app.core.database import get_session
 from app.modules.audit.service import registrar_auditoria
 from app.modules.auth.repository import crear_usuario, get_usuario_por_username
 from app.modules.auth.schemas import UsuarioRead
@@ -12,11 +12,6 @@ from app.modules.auth.service import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-@router.on_event("startup")
-def init_db():
-    create_db_and_tables()
 
 
 @router.post("/registro", response_model=UsuarioRead, status_code=status.HTTP_201_CREATED)

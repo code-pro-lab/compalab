@@ -1,68 +1,76 @@
-"""Conversaciones e historial en memoria hasta que exista la base de datos (#33)."""
-
-from typing import List, Optional
+"""Persistencia de conversaciones e historial en SQLite."""
 
 from sqlmodel import Session, select
 
 from app.modules.conversations.models import Conversacion, Mensaje
 from app.modules.conversations.schemas import ChatMessage
 
-# Conversación → compañero, sembrada igual que `companions/data.py`.
-_SEEDED_COMPANIONS: dict[int, int] = {1: 1, 2: 2, 3: 3}
-
 
 class ConversationRepository:
-    """Guarda el mapeo conversación→compañero y el historial de mensajes.
+    """Acceso a la conversación y su historial para el chat, por request.
 
-    El historial vive en memoria y se pierde al reiniciar. Se instancia una vez
-    por app para que cada test arranque con un estado limpio.
+    Mantiene la interfaz del repositorio en memoria de #32 (`get_companion_id`,
+    `get_messages`, `append_turn`) para que el service y el stream no cambien su flujo.
     """
 
-    def __init__(self) -> None:
-        """Siembra las conversaciones de ejemplo y el historial vacío."""
-        self._companions: dict[int, int] = dict(_SEEDED_COMPANIONS)
-        self._messages: dict[int, list[ChatMessage]] = {}
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def get_conversation(self, conversation_id: int) -> Conversacion | None:
+        """Devuelve la conversación de la base, o `None` si no existe."""
+        return obtener_conversacion(self.session, conversation_id)
 
     def get_companion_id(self, conversation_id: int) -> int | None:
         """Devuelve el compañero de la conversación, o `None` si no existe."""
-        return self._companions.get(conversation_id)
+        conversacion = self.get_conversation(conversation_id)
+        return conversacion.companero_id if conversacion is not None else None
 
     def get_messages(self, conversation_id: int) -> list[ChatMessage]:
-        """Devuelve una copia del historial de la conversación."""
-        return list(self._messages.get(conversation_id, []))
+        """Devuelve el historial guardado en la base como mensajes del chat."""
+        return [
+            ChatMessage(role=mensaje.rol, content=mensaje.contenido)
+            for mensaje in listar_mensajes_conversacion(self.session, conversation_id)
+        ]
 
     def append_turn(
         self, conversation_id: int, user_content: str, assistant_content: str
     ) -> None:
         """Guarda el turno completo: el mensaje del usuario y la respuesta."""
-        messages = self._messages.setdefault(conversation_id, [])
-        messages.append(ChatMessage(role="user", content=user_content))
-        messages.append(ChatMessage(role="assistant", content=assistant_content))
+        crear_mensaje(self.session, conversation_id, "user", user_content)
+        crear_mensaje(self.session, conversation_id, "assistant", assistant_content)
 
 
 # Funciones del #33: conversaciones y mensajes en la base de datos.
 
 
-def crear_conversacion(session: Session, usuario_id: int, companero_id: int, titulo: str) -> Conversacion:
-    conversacion = Conversacion(usuario_id=usuario_id, companero_id=companero_id, titulo=titulo)
+def crear_conversacion(
+    session: Session, usuario_id: int, companero_id: int, titulo: str
+) -> Conversacion:
+    conversacion = Conversacion(
+        usuario_id=usuario_id, companero_id=companero_id, titulo=titulo
+    )
     session.add(conversacion)
     session.commit()
     session.refresh(conversacion)
     return conversacion
 
 
-def listar_conversaciones_usuario(session: Session, usuario_id: int, companero_id: Optional[int] = None) -> List[Conversacion]:
+def listar_conversaciones_usuario(
+    session: Session, usuario_id: int, companero_id: int | None = None
+) -> list[Conversacion]:
     stmt = select(Conversacion).where(Conversacion.usuario_id == usuario_id)
     if companero_id is not None:
         stmt = stmt.where(Conversacion.companero_id == companero_id)
     return session.exec(stmt).all()
 
 
-def obtener_conversacion(session: Session, conversacion_id: int) -> Optional[Conversacion]:
+def obtener_conversacion(session: Session, conversacion_id: int) -> Conversacion | None:
     return session.get(Conversacion, conversacion_id)
 
 
-def renombrar_conversacion(session: Session, conversacion_id: int, nuevo_titulo: str) -> Optional[Conversacion]:
+def renombrar_conversacion(
+    session: Session, conversacion_id: int, nuevo_titulo: str
+) -> Conversacion | None:
     conversacion = session.get(Conversacion, conversacion_id)
     if not conversacion:
         return None
@@ -82,6 +90,24 @@ def borrar_conversacion(session: Session, conversacion_id: int) -> bool:
     return True
 
 
-def listar_mensajes_conversacion(session: Session, conversacion_id: int) -> List[Mensaje]:
-    stmt = select(Mensaje).where(Mensaje.conversacion_id == conversacion_id).order_by(Mensaje.fecha_creacion.asc())
+def crear_mensaje(
+    session: Session, conversacion_id: int, rol: str, contenido: str
+) -> Mensaje:
+    mensaje = Mensaje(
+        conversacion_id=conversacion_id, rol=rol, contenido=contenido
+    )
+    session.add(mensaje)
+    session.commit()
+    session.refresh(mensaje)
+    return mensaje
+
+
+def listar_mensajes_conversacion(
+    session: Session, conversacion_id: int
+) -> list[Mensaje]:
+    stmt = (
+        select(Mensaje)
+        .where(Mensaje.conversacion_id == conversacion_id)
+        .order_by(Mensaje.fecha_creacion.asc(), Mensaje.id.asc())
+    )
     return session.exec(stmt).all()

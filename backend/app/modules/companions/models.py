@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
+from sqlalchemy import JSON
 from sqlmodel import Field, Relationship, SQLModel
 
 from app.modules.auth.models import Usuario
@@ -13,7 +14,7 @@ class CompaneroBase(SQLModel):
     avatar: Optional[str] = None
     caracter: str
     tono: str
-    reglas: str
+    reglas: list[str] = Field(default_factory=list, sa_type=JSON)
     instrucciones_extra: Optional[str] = None
     modelo: str
     temperatura: float = 0.7
