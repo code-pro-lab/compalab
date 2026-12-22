@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import Login from './pages/Login/Login'
 import Panel from './pages/Panel/Panel'
+import Inicio from './pages/Inicio/Inicio'
 import RutaProtegida from './components/RutaProtegida/RutaProtegida'
 
 export default function App() {
@@ -9,9 +10,17 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route
-          path="/panel"
+          path="/inicio"
           element={
             <RutaProtegida>
+              <Inicio />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/panel"
+          element={
+            <RutaProtegida soloAdmin>
               <Panel />
             </RutaProtegida>
           }

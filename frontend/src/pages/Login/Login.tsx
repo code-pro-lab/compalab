@@ -25,7 +25,11 @@ function Login() {
           try {
             const respuesta = await login(username, password)
             guardarSesion(respuesta)
-            navigate('/panel')
+            if (respuesta.rol === 'admin') {
+              navigate('/panel')
+            } else {
+              navigate('/inicio')
+            }
           } catch (error) {
             if (error instanceof Error) {
               setError(error.message)
