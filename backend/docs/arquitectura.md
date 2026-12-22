@@ -37,11 +37,15 @@ core/ ──> modules/* (NO)
 modules/a ──> modules/b (sólo por service o contrato público: ver decisiones/0003)
 ```
 
-`main.py` monta los routers bajo `/api` y guarda el repositorio en `application.state`. Los
-routers obtienen sus dependencias con `Depends` (`get_ia_client` desde `ia/dependencies.py`,
-`get_conversation_repository` desde `conversations/router.py`) y traducen los errores del
-`service` y del cliente de IA a un status HTTP (`HTTPException` en `conversations` e `ia`,
-`503` sobre la `Response` en `health`).
+Excepción registrada en [decisiones/0004](decisiones/0004-sqlite-persistencia.md): los `models.py`
+sí importan modelos de otros módulos cuando las tablas se relacionan por foreign keys.
+
+`main.py` monta los routers bajo `/api` y usa `lifespan` para crear las tablas y sembrar los datos
+iniciales. Los routers obtienen sus dependencias con `Depends` (`get_ia_client` desde
+`ia/dependencies.py`, `get_session` desde `core/database.py`, `get_conversation_repository` desde
+`conversations/router.py`, `obtener_usuario_actual` desde `auth/dependencies.py`) y traducen los
+errores del `service` y del cliente de IA a un status HTTP (`HTTPException`, `503` sobre la
+`Response` en `health`).
 
 ## Nombre de los archivos
 
@@ -58,19 +62,20 @@ routers obtienen sus dependencias con `Depends` (`get_ia_client` desde `ia/depen
 |---|---|---|---|
 | `health` | #32 | Con código | Estado del server y del core de IA; el router recibe el `IaClient` por `Depends` |
 | `ia` | #31, #32 | Con código | Cliente del core de IA, `dependencies.py` (cliente por request), listado de modelos y streaming |
-| `companions` | #33 | Código parcial | Compañeros y armado del system prompt (`data.py`, `prompt_builder.py`, `schemas.py`, `service.py`); el CRUD sigue previsto |
-| `conversations` | #32, #33 | Con código | Conversaciones, mensajes, turno y streaming; el repositorio vive en memoria hasta la base de datos de #33 (ver decisiones/0002) |
-| `auth` | #33 | Previsto: sólo README | Usuarios, registro/login, token JWT y roles |
-| `audit` | #33 | Previsto: sólo README | Eventos de auditoría y su consulta |
+| `companions` | #32, #33 | Con código | Compañeros en SQLite (CRUD en `/api/companeros/`) y armado del system prompt (`data.py` siembra, `prompt_builder.py`) |
+| `conversations` | #32, #33 | Con código | Chat con streaming SSE y CRUD de conversaciones en SQLite; `/api/chat` pide token y dueño (ver decisiones/0002 y 0004) |
+| `auth` | #33 | Con código | Usuarios, registro/login con JWT y roles; `dependencies.py` protege los endpoints |
+| `audit` | #33 | Con código | Registro de eventos y consulta con filtros (`GET /api/auditoria`, sólo admin) |
 
-Un módulo previsto puede existir sólo como README con su alcance, sin código: así están
-`auth` y `audit`. Un módulo con código parcial se completa en su issue, no se adelanta en otro.
+Los módulos previstos pueden existir sólo como README con su alcance, sin código; los de la tabla
+ya están implementados.
 
 ## Tests
 
 El árbol de `backend/tests/` espeja el de `backend/app/` (`tests/core/` y
 `tests/modules/<dominio>/`), más `conftest.py` y `test_main.py` en la raíz. Cada módulo trae sus
-tests al lado de su carpeta. Nadie toca los tests de otro módulo.
+tests al lado de su carpeta. Nadie toca los tests de otro módulo. `conftest.py` da a cada test una
+base SQLite en memoria vacía (`base_de_prueba`) y una clave JWT fija, sin tocar `compalab.db`.
 
 ## Nota sobre los issues
 
