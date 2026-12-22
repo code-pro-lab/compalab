@@ -116,15 +116,22 @@ def borrar(
 ):
     conversacion = obtener_conversacion(session, conversacion_id)
     if not conversacion:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversación no encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversación no encontrada",
+        )
     if conversacion.usuario_id != usuario.id and usuario.rol != "admin":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No podés borrar conversaciones de otro usuario")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No podés borrar conversaciones de otro usuario",
+        )
+    companero_id = conversacion.companero_id
     borrar_conversacion(session, conversacion_id)
     registrar_auditoria(
         session=session,
         accion="conversacion_borrada",
         detalle=f"Conversación ID {conversacion_id} borrada",
         usuario_id=usuario.id,
-        companero_id=conversacion.companero_id,
+        companero_id=companero_id,
     )
     return {"ok": True}

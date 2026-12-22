@@ -292,3 +292,92 @@ def test_chat_de_otro_usuario_da_403(client, ia_handler, chat_context) -> None:
 
     assert response.status_code == 403
     assert requests == []
+
+
+@pytest.mark.parametrize(
+    ("conversation_id", "message", "codigo"),
+    [
+        (1, "   ", 400),
+        (99, "Hola", 404),
+        (3, "Hola", 409),
+    ],
+)
+def test_errores_validacion_se_auditan_sin_guardar_mensajes(
+    client,
+    ia_handler,
+    chat_context,
+    session: Session,
+    conversation_id: int,
+    message: str,
+    codigo: int,
+) -> None:
+    """Los errores del chat dejan un evento error_chat y no guardan mensajes."""
+    ia_handler(lambda request: _ndjson("no debería llegar"))
+
+    response = _enviar(
+        client,
+        chat_context["headers"],
+        conversation_id=conversation_id,
+        message=message,
+    )
+
+    assert response.status_code == codigo
+    entradas = session.exec(
+        select(Auditoria).where(Auditoria.accion == "error_chat")
+    ).all()
+    assert len(entradas) == 1
+    assert entradas[0].usuario_id == chat_context["ana_id"]
+    assert entradas[0].detalle
+    mensajes_auditados = session.exec(
+        select(Auditoria).where(Auditoria.accion == "mensaje")
+    ).all()
+    assert mensajes_auditados == []
+
+
+def test_error_de_ia_se_audita(
+    client, ia_handler, chat_context, session: Session
+) -> None:
+    """Un fallo del core de IA genera error_chat y no persiste el turno."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("sin conexión")
+
+    ia_handler(handler)
+
+    response = _enviar(client, chat_context["headers"])
+
+    assert response.status_code == 503
+    entradas = session.exec(
+        select(Auditoria).where(Auditoria.accion == "error_chat")
+    ).all()
+    assert len(entradas) == 1
+    assert entradas[0].usuario_id == chat_context["ana_id"]
+    assert entradas[0].companero_id == 1
+    assert _mensajes(session, 1) == []
+
+
+def test_error_a_mitad_del_stream_se_audita(
+    client, ia_handler, chat_context, session: Session
+) -> None:
+    """Un corte del stream registra error_chat y no duplica el evento mensaje."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        lines = [
+            json.dumps({"message": {"content": "Hola"}, "done": False}),
+            "{roto",
+        ]
+        return httpx2.Response(200, content=("\n".join(lines) + "\n").encode())
+
+    ia_handler(handler)
+
+    response = _enviar(client, chat_context["headers"])
+
+    assert response.status_code == 200
+    assert _events(response.text)[-1][0] == "error"
+    assert len(
+        session.exec(select(Auditoria).where(Auditoria.accion == "error_chat")).all()
+    ) == 1
+    mensajes_auditados = session.exec(
+        select(Auditoria).where(Auditoria.accion == "mensaje")
+    ).all()
+    assert mensajes_auditados == []

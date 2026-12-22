@@ -85,6 +85,11 @@ def borrar_conversacion(session: Session, conversacion_id: int) -> bool:
     conversacion = session.get(Conversacion, conversacion_id)
     if not conversacion:
         return False
+    mensajes = session.exec(
+        select(Mensaje).where(Mensaje.conversacion_id == conversacion_id)
+    ).all()
+    for mensaje in mensajes:
+        session.delete(mensaje)
     session.delete(conversacion)
     session.commit()
     return True

@@ -3,7 +3,7 @@
 from fastapi.testclient import TestClient
 
 
-def token_de(client: TestClient, username: str, rol: str = "usuario") -> dict[str, str]:
+def token_de(client: TestClient, username: str) -> dict[str, str]:
     """Registra un usuario, inicia sesión y devuelve el header con su token."""
     client.post(
         "/api/auth/registro",
@@ -11,12 +11,12 @@ def token_de(client: TestClient, username: str, rol: str = "usuario") -> dict[st
             "username": username,
             "email": f"{username}@compalab.test",
             "password": "Clave1234!",
-            "rol": rol,
         },
     )
     respuesta = client.post(
         "/api/auth/login", params={"username": username, "password": "Clave1234!"}
     )
+    assert respuesta.status_code == 200
     return {"Authorization": f"Bearer {respuesta.json()['access_token']}"}
 
 
@@ -75,3 +75,30 @@ def test_renombrar_y_borrar(client: TestClient) -> None:
     client.delete(f"/api/conversaciones/{conversacion}", headers=headers)
     respuesta = client.get(f"/api/conversaciones/{conversacion}", headers=headers)
     assert respuesta.status_code == 404
+
+
+def test_borrar_conversacion_con_mensajes(client: TestClient, base_de_prueba) -> None:
+    """Borrar una conversación con mensajes no falla y deja todo limpio."""
+    from sqlmodel import Session, select
+
+    from app.modules.conversations.models import Mensaje
+    from app.modules.conversations.repository import ConversationRepository
+
+    headers = token_de(client, "ana")
+    conv_id = crear_conversacion(client, headers, "Con mensajes")
+
+    with Session(base_de_prueba) as session:
+        ConversationRepository(session).append_turn(conv_id, "hola", "chau")
+        mensajes = session.exec(
+            select(Mensaje).where(Mensaje.conversacion_id == conv_id)
+        ).all()
+        assert len(mensajes) == 2
+
+    respuesta = client.delete(f"/api/conversaciones/{conv_id}", headers=headers)
+    assert respuesta.status_code == 200
+
+    with Session(base_de_prueba) as session:
+        mensajes = session.exec(
+            select(Mensaje).where(Mensaje.conversacion_id == conv_id)
+        ).all()
+        assert mensajes == []

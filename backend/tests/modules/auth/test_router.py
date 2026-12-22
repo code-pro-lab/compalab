@@ -34,10 +34,11 @@ def test_registro_rechaza_usuario_repetido(client: TestClient) -> None:
     assert registrar(client).status_code == 400
 
 
-def test_registro_con_rol_desconocido_queda_como_usuario(client: TestClient) -> None:
-    """Un rol que no es usuario ni admin se guarda como usuario."""
-    respuesta = registrar(client, rol="superadmin")
+def test_registro_publico_no_permite_crear_admin(client: TestClient) -> None:
+    """El registro público siempre crea usuarios comunes, aunque pidan admin."""
+    respuesta = registrar(client, rol="admin")
 
+    assert respuesta.status_code == 201
     assert respuesta.json()["rol"] == "usuario"
 
 

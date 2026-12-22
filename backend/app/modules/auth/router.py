@@ -19,24 +19,24 @@ def registro(
     username: str,
     email: str,
     password: str,
-    rol: str = "usuario",
     session: Session = Depends(get_session),
 ):
     if get_usuario_por_username(session, username):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="El usuario ya existe")
-    if rol not in ("usuario", "admin"):
-        rol = "usuario"
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El usuario ya existe",
+        )
     usuario = crear_usuario(
         session=session,
         username=username,
         email=email,
         password_hash=hash_password(password),
-        rol=rol,
+        rol="usuario",
     )
     registrar_auditoria(
         session=session,
         accion="registro",
-        detalle=f"Usuario '{username}' registrado con rol '{rol}'",
+        detalle=f"Usuario '{username}' registrado con rol 'usuario'",
         usuario_id=usuario.id,
     )
     return usuario

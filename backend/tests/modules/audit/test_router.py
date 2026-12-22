@@ -7,40 +7,68 @@ from sqlmodel import Session, select
 
 from app.modules.audit.models import Auditoria
 from app.modules.auth.models import Usuario
+from app.modules.auth.service import hash_password
 
 
-def token_de(client: TestClient, username: str, rol: str) -> dict[str, str]:
-    """Registra un usuario, inicia sesión y devuelve el header con su token."""
-    client.post(
-        "/api/auth/registro",
-        params={
-            "username": username,
-            "email": f"{username}@compalab.test",
-            "password": "Clave1234!",
-            "rol": rol,
-        },
+def crear_admin(session: Session, username: str = "admin_rrhh") -> Usuario:
+    """Crea un admin directo en la base (el registro público no lo permite)."""
+    admin = Usuario(
+        username=username,
+        email=f"{username}@compalab.test",
+        password_hash=hash_password("Clave1234!"),
+        rol="admin",
     )
+    session.add(admin)
+    session.commit()
+    session.refresh(admin)
+    return admin
+
+
+def token_de(
+    client: TestClient, username: str, password: str = "Clave1234!"
+) -> dict[str, str]:
+    """Inicia sesión y devuelve el header con el token."""
     respuesta = client.post(
-        "/api/auth/login", params={"username": username, "password": "Clave1234!"}
+        "/api/auth/login", params={"username": username, "password": password}
     )
+    assert respuesta.status_code == 200
     return {"Authorization": f"Bearer {respuesta.json()['access_token']}"}
 
 
-def test_solo_admin_puede_consultar_la_auditoria(client: TestClient) -> None:
+def test_solo_admin_puede_consultar_la_auditoria(
+    client: TestClient, session: Session
+) -> None:
     """Un usuario común recibe 403 y sin token no se permite el acceso."""
-    token_de(client, "admin_rrhh", "admin")
-    headers_ana = token_de(client, "ana", "usuario")
+    crear_admin(session)
+    client.post(
+        "/api/auth/registro",
+        params={
+            "username": "ana",
+            "email": "ana@compalab.test",
+            "password": "Clave1234!",
+        },
+    )
+    headers_ana = token_de(client, "ana")
 
     assert client.get("/api/auditoria").status_code in (401, 403)
     assert client.get("/api/auditoria", headers=headers_ana).status_code == 403
 
 
 def test_admin_lista_los_eventos_registrados_por_los_endpoints(
-    client: TestClient,
+    client: TestClient, session: Session
 ) -> None:
     """El registro y el login dejan eventos visibles para el admin."""
-    headers_admin = token_de(client, "admin_rrhh", "admin")
-    token_de(client, "ana", "usuario")
+    crear_admin(session)
+    headers_admin = token_de(client, "admin_rrhh")
+    client.post(
+        "/api/auth/registro",
+        params={
+            "username": "ana",
+            "email": "ana@compalab.test",
+            "password": "Clave1234!",
+        },
+    )
+    token_de(client, "ana")
 
     respuesta = client.get("/api/auditoria", headers=headers_admin)
 
@@ -54,13 +82,19 @@ def test_filtros_por_usuario_companero_y_fecha(
     client: TestClient, session: Session
 ) -> None:
     """Los filtros se combinan y las fechas sin zona se interpretan en UTC."""
-    headers_admin = token_de(client, "admin_rrhh", "admin")
-    token_de(client, "ana", "usuario")
+    admin = crear_admin(session)
+    headers_admin = token_de(client, "admin_rrhh")
+    client.post(
+        "/api/auth/registro",
+        params={
+            "username": "ana",
+            "email": "ana@compalab.test",
+            "password": "Clave1234!",
+        },
+    )
+    token_de(client, "ana")
     ana = session.exec(select(Usuario).where(Usuario.username == "ana")).first()
-    admin = session.exec(
-        select(Usuario).where(Usuario.username == "admin_rrhh")
-    ).first()
-    assert ana is not None and admin is not None
+    assert ana is not None
 
     temprano = datetime(2026, 12, 20, 10, tzinfo=UTC)
     tarde = temprano + timedelta(hours=4)
@@ -124,9 +158,10 @@ def test_filtros_por_usuario_companero_y_fecha(
     assert sin_resultados == []
 
 
-def test_fecha_invalida_devuelve_422(client: TestClient) -> None:
+def test_fecha_invalida_devuelve_422(client: TestClient, session: Session) -> None:
     """Una fecha que no se puede parsear se rechaza antes de consultar la base."""
-    headers_admin = token_de(client, "admin_rrhh", "admin")
+    crear_admin(session)
+    headers_admin = token_de(client, "admin_rrhh")
 
     respuesta = client.get(
         "/api/auditoria", params={"fecha_desde": "no-es-fecha"}, headers=headers_admin

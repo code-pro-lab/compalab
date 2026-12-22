@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlmodel import Session
 
 from app.core.database import get_session
+from app.modules.audit.service import registrar_auditoria
 from app.modules.auth.dependencies import obtener_usuario_actual
 from app.modules.auth.models import Usuario
 from app.modules.conversations.repository import ConversationRepository
@@ -30,6 +31,23 @@ from app.modules.ia.ia_client import (
     IaTimeoutError,
     IaUnavailableError,
 )
+
+
+def _registrar_error_chat(
+    session: Session,
+    *,
+    usuario_id: int | None,
+    detalle: str,
+    companero_id: int | None = None,
+) -> None:
+    """Deja un rastro de auditoría para intentos fallidos del chat."""
+    registrar_auditoria(
+        session=session,
+        accion="error_chat",
+        detalle=detalle,
+        usuario_id=usuario_id,
+        companero_id=companero_id,
+    )
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -58,6 +76,15 @@ async def _events(stream: ChatStream) -> AsyncIterator[str]:
             parts.append(token)
             yield _sse("token", {"content": token})
     except (IaClientError, httpx2.HTTPError):
+        _registrar_error_chat(
+            stream.repository.session,
+            usuario_id=stream.usuario_id,
+            companero_id=stream.companero_id,
+            detalle=(
+                f"Error durante el stream en conversación ID {stream.conversation_id}: "
+                f"{STREAM_ERROR_DETAIL}"
+            ),
+        )
         yield _sse("error", {"detail": STREAM_ERROR_DETAIL})
         return
     stream.save("".join(parts))
@@ -106,31 +133,95 @@ async def chat(
     usuario: Annotated[Usuario, Depends(obtener_usuario_actual)],
 ) -> StreamingResponse:
     """Abre el stream del chat con el compañero de la conversación."""
+    conversacion = repository.get_conversation(payload.conversation_id)
+    companero_id = conversacion.companero_id if conversacion else None
     try:
         stream = await start_chat(
             ia, repository, payload.conversation_id, payload.message, usuario
         )
     except EmptyMessageError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=f"Mensaje vacío en conversación ID {payload.conversation_id}",
+        )
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ConversationNotFoundError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=f"Conversación no encontrada ID {payload.conversation_id}",
+        )
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ConversationForbiddenError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                f"Acceso denegado a conversación ID {payload.conversation_id} "
+                f"para usuario ID {usuario.id}"
+            ),
+        )
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except CompanionInactiveError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                f"Compañero inactivo en conversación ID {payload.conversation_id}"
+            ),
+        )
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except IaTimeoutError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                f"Timeout del core de IA en conversación ID {payload.conversation_id}"
+            ),
+        )
         raise HTTPException(
             status_code=504, detail="El core de IA tardó demasiado en responder"
         ) from exc
     except IaUnavailableError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                f"Core de IA no disponible en conversación ID {payload.conversation_id}"
+            ),
+        )
         raise HTTPException(
             status_code=503, detail="El core de IA no está disponible"
         ) from exc
     except IaEmptyResponseError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                f"Core de IA sin contenido en conversación ID {payload.conversation_id}"
+            ),
+        )
         raise HTTPException(
             status_code=502, detail="El core de IA no devolvió contenido"
         ) from exc
     except IaClientError as exc:
+        _registrar_error_chat(
+            repository.session,
+            usuario_id=usuario.id,
+            companero_id=companero_id,
+            detalle=(
+                "Respuesta inválida del core de IA en conversación ID "
+                f"{payload.conversation_id}"
+            ),
+        )
         raise HTTPException(
             status_code=502, detail="El core de IA devolvió una respuesta inválida"
         ) from exc

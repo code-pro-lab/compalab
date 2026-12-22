@@ -39,9 +39,13 @@ auditoría, pero su rama había partido de un backend viejo (`app/routers`, `mod
      traducción.
   4. `/api/chat` exige `obtener_usuario_actual` y verifica que el usuario sea dueño de la
      conversación o admin (`401` sin token, `403` si es de otro). Al terminar un turno se guarda
-     también un evento de auditoría `mensaje`.
+     también un evento de auditoría `mensaje`; los intentos fallidos (validación, acceso denegado,
+     errores del core de IA y cortes del stream) dejan un evento `error_chat` con IDs y motivo,
+     sin contraseñas ni contenido del mensaje.
 - **Auth y auditoría:** `auth` expone registro/login con `bcrypt` y JWT firmado con `JWT_SECRET`,
-  y sus dependencias (`obtener_usuario_actual`, `usuario_actual_admin`) protegen los módulos.
+  y sus dependencias (`obtener_usuario_actual`, `usuario_actual_admin`) protegen los módulos. El
+  registro público siempre crea usuarios con `rol="usuario"` (no acepta `rol`); el admin se crea
+  directo en la base con `core/seed.py`.
   `audit` expone `GET /api/auditoria` con filtros por usuario, compañero y fecha, sólo para admin.
 - **Excepción sobre imports en `models.py`:** la regla de la decisión 0003 (`modules/a` sólo
   importa `service` o contrato público de `modules/b`) tiene una excepción en los `models.py`:
@@ -71,5 +75,5 @@ auditoría, pero su rama había partido de un backend viejo (`app/routers`, `mod
 
 - Para levantar el server hace falta `JWT_SECRET` de 32 caracteres o más en `backend/.env`.
 - Los tests usan una base SQLite en memoria vacía por test y no tocan `compalab.db`.
-- Quedan pendientes registrados en el PR: el registro acepta `rol=admin` sin control, algunas
-  validaciones siguen en los routers y `ruff check` marca avisos de estilo del código portado.
+- Quedan pendientes registrados en el PR: algunas validaciones siguen en los routers y
+  `ruff check` marca avisos de estilo del código portado.
