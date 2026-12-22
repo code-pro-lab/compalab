@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { login, guardarSesion } from '../../services/auth'
 import styles from './Login.module.css'
 
@@ -7,6 +8,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
+  const navigate = useNavigate()
 
   return (
     <div className={styles.login}>
@@ -23,7 +25,7 @@ function Login() {
           try {
             const respuesta = await login(username, password)
             guardarSesion(respuesta)
-            setMensaje(`Bienvenido, ${respuesta.usuario} (${respuesta.rol})`)
+            navigate('/panel')
           } catch (error) {
             if (error instanceof Error) {
               setError(error.message)
