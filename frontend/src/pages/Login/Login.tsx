@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { login } from '../../services/auth'
+import { login, guardarSesion } from '../../services/auth'
 import styles from './Login.module.css'
 
 function Login() {
@@ -22,6 +22,7 @@ function Login() {
 
           try {
             const respuesta = await login(username, password)
+            guardarSesion(respuesta)
             setMensaje(`Bienvenido, ${respuesta.usuario} (${respuesta.rol})`)
           } catch (error) {
             if (error instanceof Error) {
