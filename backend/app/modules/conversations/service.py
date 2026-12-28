@@ -3,6 +3,8 @@
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
+from app.modules.audit.service import registrar_auditoria
+from app.modules.auth.models import Usuario
 from app.modules.companions.prompt_builder import build_system_prompt
 from app.modules.companions.service import get_companion
 from app.modules.conversations.repository import ConversationRepository
@@ -26,6 +28,14 @@ class ConversationNotFoundError(ChatError):
         super().__init__(f"No existe la conversación {conversation_id}")
 
 
+class ConversationForbiddenError(ChatError):
+    """El usuario no es dueño de la conversación ni admin."""
+
+    def __init__(self, conversation_id: int) -> None:
+        self.conversation_id = conversation_id
+        super().__init__("No podés escribir en conversaciones de otro usuario")
+
+
 class CompanionInactiveError(ChatError):
     """El compañero de la conversación está inactivo."""
 
@@ -43,11 +53,23 @@ class ChatStream:
     first_token: str
     rest: AsyncIterator[str]
     repository: ConversationRepository
+    usuario_id: int
+    companero_id: int
 
     def save(self, assistant_text: str) -> None:
-        """Guarda el turno completo cuando el stream terminó bien."""
+        """Guarda el turno y su auditoría cuando el stream terminó bien."""
         self.repository.append_turn(
             self.conversation_id, self.user_message, assistant_text
+        )
+        registrar_auditoria(
+            session=self.repository.session,
+            accion="mensaje",
+            detalle=(
+                f"Mensaje en conversación ID {self.conversation_id} "
+                f"con compañero ID {self.companero_id}"
+            ),
+            usuario_id=self.usuario_id,
+            companero_id=self.companero_id,
         )
 
 
@@ -56,6 +78,7 @@ async def start_chat(
     repository: ConversationRepository,
     conversation_id: int,
     message: str,
+    usuario: Usuario,
 ) -> ChatStream:
     """Valida el pedido y devuelve el stream con el primer token ya pedido.
 
@@ -65,10 +88,12 @@ async def start_chat(
     """
     if not message.strip():
         raise EmptyMessageError("El mensaje no puede estar vacío")
-    companion_id = repository.get_companion_id(conversation_id)
-    if companion_id is None:
+    conversacion = repository.get_conversation(conversation_id)
+    if conversacion is None:
         raise ConversationNotFoundError(conversation_id)
-    companion = get_companion(companion_id)
+    if conversacion.usuario_id != usuario.id and usuario.rol != "admin":
+        raise ConversationForbiddenError(conversation_id)
+    companion = get_companion(repository.session, conversacion.companero_id)
     if companion is None:
         raise ConversationNotFoundError(conversation_id)
     if not companion.activo:
@@ -107,4 +132,6 @@ async def start_chat(
         first_token=first_token,
         rest=stream,
         repository=repository,
+        usuario_id=usuario.id,
+        companero_id=conversacion.companero_id,
     )
