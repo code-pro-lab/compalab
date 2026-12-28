@@ -18,10 +18,18 @@ export async function pedirApi(ruta: string, opciones: RequestInit = {}) {
     throw new Error('Tu sesión expiró. Volvé a iniciar sesión.')
   }
 
-  if (!respuesta.ok) {
+if (!respuesta.ok) {
+  let mensaje = 'No se pudo conectar con el servidor. Probá de nuevo en un rato.'
+  try {
     const datos = await respuesta.json()
-    throw new Error(datos.detail ?? 'Ocurrió un error inesperado')
+    if (typeof datos.detail === 'string') {
+      mensaje = datos.detail
+    }
+  } catch {
+    // La respuesta no trae JSON, por ejemplo si el backend está apagado
   }
+  throw new Error(mensaje)
+}
 
   return respuesta.json()
 }
