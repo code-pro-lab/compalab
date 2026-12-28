@@ -21,3 +21,8 @@ export type Companero = {
 export async function listarCompaneros(): Promise<Companero[]> {
   return pedirApi('/companeros/?solo_activos=false')
 }
+
+export async function cambiarEstado(id: number, activar: boolean): Promise<Companero> {
+  const accion = activar ? 'activar' : 'desactivar'
+  return pedirApi(`/companeros/${id}/${accion}`, { method: 'PATCH' })
+}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import BarraSesion from '../../components/BarraSesion/BarraSesion'
-import { listarCompaneros } from '../../services/companeros'
+import { cambiarEstado, listarCompaneros } from '../../services/companeros'
 import type { Companero } from '../../services/companeros'
 
 export default function Panel() {
   const [companeros, setCompaneros] = useState<Companero[]>([])
   const [error, setError] = useState('')
+  const [mensaje, setMensaje] = useState('')
 
   useEffect(() => {
     async function cargar() {
@@ -21,11 +22,26 @@ export default function Panel() {
     cargar()
   }, [])
 
+  async function alternarEstado(c: Companero) {
+    setMensaje('')
+    setError('')
+    try {
+      const actualizado = await cambiarEstado(c.id, !c.activo)
+      setCompaneros(companeros.map((x) => (x.id === actualizado.id ? actualizado : x)))
+      setMensaje(`${actualizado.nombre} quedó ${actualizado.activo ? 'activo' : 'inactivo'}`)
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message)
+      }
+    }
+  }
+
   return (
     <main>
       <BarraSesion />
       <h1>Panel de RRHH de IA</h1>
 
+      <p>{mensaje}</p>
       <p>{error}</p>
 
       <table>
@@ -35,6 +51,7 @@ export default function Panel() {
             <th>Cargo</th>
             <th>Responsable</th>
             <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -44,6 +61,11 @@ export default function Panel() {
               <td>{c.cargo}</td>
               <td>Usuario #{c.responsable_id}</td>
               <td>{c.activo ? 'Activo' : 'Inactivo'}</td>
+              <td>
+                <button onClick={() => alternarEstado(c)}>
+                  {c.activo ? 'Desactivar' : 'Activar'}
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
