@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     ia_default_model: str = "qwen3.5:4b"
     max_context_messages: int = 10
     ia_fake_responses: bool = False
+    database_url: str = "sqlite:///./compalab.db"
 
 
 @lru_cache
