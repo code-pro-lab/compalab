@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+
 import BarraSesion from '../../components/BarraSesion/BarraSesion'
 import { cambiarEstado, listarCompaneros } from '../../services/companeros'
 import type { Companero } from '../../services/companeros'
@@ -40,6 +42,8 @@ export default function Panel() {
     <main>
       <BarraSesion />
       <h1>Panel de RRHH de IA</h1>
+      
+      <Link to="/panel/companeros/nuevo">+ Nuevo compañero</Link>
 
       <p>{mensaje}</p>
       <p>{error}</p>

@@ -1,0 +1,118 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import BarraSesion from '../../components/BarraSesion/BarraSesion'
+
+type DatosFormulario = {
+  nombre: string
+  cargo: string
+  edad: number
+  avatar: string
+  caracter: string
+  tono: string
+  reglas: string
+  instrucciones_extra: string
+  modelo: string
+  temperatura: number
+  max_tokens: number
+}
+
+export default function CompaneroFormulario() {
+  const [form, setForm] = useState<DatosFormulario>({
+    nombre: '',
+    cargo: '',
+    edad: 25,
+    avatar: '',
+    caracter: '',
+    tono: '',
+    reglas: '',
+    instrucciones_extra: '',
+    modelo: '',
+    temperatura: 0.7,
+    max_tokens: 4096,
+  })
+
+  return (
+    <main>
+      <BarraSesion />
+      <Link to="/panel">← Volver al panel</Link>
+      <h1>Nuevo compañero</h1>
+
+      <form>
+        <fieldset>
+          <legend>Identidad</legend>
+
+          <label htmlFor="nombre">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            value={form.nombre}
+            onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+          />
+
+          <label htmlFor="cargo">Cargo</label>
+          <input
+            id="cargo"
+            type="text"
+            value={form.cargo}
+            onChange={(e) => setForm({ ...form, cargo: e.target.value })}
+          />
+
+          <label htmlFor="edad">Edad</label>
+          <input
+            id="edad"
+            type="number"
+            min={18}
+            value={form.edad}
+            onChange={(e) => setForm({ ...form, edad: Number(e.target.value) })}
+          />
+
+          <label htmlFor="avatar">Avatar (URL de una imagen)</label>
+          <input
+            id="avatar"
+            type="text"
+            value={form.avatar}
+            onChange={(e) => setForm({ ...form, avatar: e.target.value })}
+          />
+        </fieldset>
+
+        <fieldset>
+          <legend>Personalidad</legend>
+
+          <label htmlFor="caracter">Carácter</label>
+          <input
+            id="caracter"
+            type="text"
+            placeholder="amable y paciente"
+            value={form.caracter}
+            onChange={(e) => setForm({ ...form, caracter: e.target.value })}
+          />
+
+          <label htmlFor="tono">Tono</label>
+          <input
+            id="tono"
+            type="text"
+            placeholder="cercano e informal"
+            value={form.tono}
+            onChange={(e) => setForm({ ...form, tono: e.target.value })}
+          />
+
+          <label htmlFor="reglas">Reglas (una por línea)</label>
+          <textarea
+            id="reglas"
+            rows={4}
+            value={form.reglas}
+            onChange={(e) => setForm({ ...form, reglas: e.target.value })}
+          />
+
+          <label htmlFor="instrucciones_extra">Instrucciones extra</label>
+          <textarea
+            id="instrucciones_extra"
+            rows={3}
+            value={form.instrucciones_extra}
+            onChange={(e) => setForm({ ...form, instrucciones_extra: e.target.value })}
+          />
+        </fieldset>
+      </form>
+    </main>
+  )
+}

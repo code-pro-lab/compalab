@@ -5,6 +5,7 @@ import Registro from './pages/Registro/Registro'
 import Panel from './pages/Panel/Panel'
 import Inicio from './pages/Inicio/Inicio'
 import RutaProtegida from './components/RutaProtegida/RutaProtegida'
+import CompaneroFormulario from './pages/CompaneroFormulario/CompaneroFormulario'
 
 
 export default function App() {
@@ -26,6 +27,14 @@ export default function App() {
           element={
             <RutaProtegida soloAdmin>
               <Panel />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/panel/companeros/nuevo"
+          element={
+            <RutaProtegida soloAdmin>
+              <CompaneroFormulario />
             </RutaProtegida>
           }
         />
