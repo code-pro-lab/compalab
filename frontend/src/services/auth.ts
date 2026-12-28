@@ -1,21 +1,14 @@
-import datos from '../mocks/datos-prueba.json'
 
-// Solo mientras no exista la API: todos los usuarios de prueba usan esta contraseña
-const PASSWORD_PRUEBA = '1234'
 
-export async function login(username: string, password: string) {
-  const usuario = datos.usuarios.find((u) => u.username === username)
+export async function login(username: string, password: string): Promise<Sesion> {
+  const parametros = new URLSearchParams({ username: username, password: password })
+  const respuesta = await fetch('/api/auth/login?' + parametros, { method: 'POST' })
 
-  if (!usuario || password !== PASSWORD_PRUEBA) {
+  if (!respuesta.ok) {
     throw new Error('Usuario o contraseña incorrectos')
   }
 
-  return {
-    access_token: 'token-falso-' + usuario.id,
-    token_type: 'bearer',
-    usuario: usuario.username,
-    rol: usuario.rol,
-  }
+  return respuesta.json()
 }
 
 export async function registrar(username: string, email: string, password: string) {
@@ -23,22 +16,15 @@ export async function registrar(username: string, email: string, password: strin
     throw new Error('Completá todos los campos')
   }
 
-  const existente = datos.usuarios.find((u) => u.username === username)
-  if (existente) {
-    throw new Error('El usuario ya existe')
+  const parametros = new URLSearchParams({ username: username, email: email, password: password })
+  const respuesta = await fetch('/api/auth/registro?' + parametros, { method: 'POST' })
+
+  if (!respuesta.ok) {
+    const datos = await respuesta.json()
+    throw new Error(datos.detail ?? 'No se pudo crear la cuenta')
   }
 
-  const nuevo = {
-    id: datos.usuarios.length + 1,
-    username: username,
-    email: email,
-    rol: 'usuario',
-    activo: true,
-    fecha_creacion: new Date().toISOString(),
-  }
-
-  datos.usuarios.push(nuevo)
-  return nuevo
+  return respuesta.json()
 }
 
 const CLAVE_SESION = 'compalab_sesion'
