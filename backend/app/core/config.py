@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +20,14 @@ class Settings(BaseSettings):
     max_context_messages: int = 10
     ia_fake_responses: bool = False
     database_url: str = "sqlite:///./compalab.db"
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def validar_longitud_jwt_secret(cls, valor: str) -> str:
+        """PyJWT exige al menos 32 bytes para HS256."""
+        if valor and len(valor.encode("utf-8")) < 32:
+            raise ValueError("JWT_SECRET debe tener al menos 32 bytes")
+        return valor
 
 
 @lru_cache
