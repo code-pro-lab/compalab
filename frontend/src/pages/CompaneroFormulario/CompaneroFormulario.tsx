@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import BarraSesion from '../../components/BarraSesion/BarraSesion'
+import { listarModelos } from '../../services/modelos'
+import { obtenerSesion } from '../../services/auth'
 
 type DatosFormulario = {
   nombre: string
@@ -16,6 +18,9 @@ type DatosFormulario = {
   max_tokens: number
 }
 
+// Se usan solo si no se puede consultar a Ollama
+const MODELOS_RESPALDO = ['qwen3:1.7b', 'qwen3.5:2b']
+
 export default function CompaneroFormulario() {
   const [form, setForm] = useState<DatosFormulario>({
     nombre: '',
@@ -30,6 +35,28 @@ export default function CompaneroFormulario() {
     temperatura: 0.7,
     max_tokens: 4096,
   })
+
+const [modelos, setModelos] = useState<string[]>([])
+const [avisoModelos, setAvisoModelos] = useState('')
+const sesion = obtenerSesion()
+
+useEffect(() => {
+  async function cargarModelos() {
+    try {
+      const lista = await listarModelos()
+      if (lista.length === 0) {
+        setModelos(MODELOS_RESPALDO)
+        setAvisoModelos('No llegaron modelos (Ollama sin modelos o modo de respuestas falsas): se muestra una lista de respaldo.')
+      } else {
+        setModelos(lista)
+      }
+    } catch {
+      setModelos(MODELOS_RESPALDO)
+      setAvisoModelos('No se pudo consultar a Ollama: se muestra una lista de respaldo.')
+    }
+  }
+  cargarModelos()
+}, [])
 
   return (
     <main>
@@ -112,6 +139,50 @@ export default function CompaneroFormulario() {
             onChange={(e) => setForm({ ...form, instrucciones_extra: e.target.value })}
           />
         </fieldset>
+        <fieldset>
+          <legend>IA</legend>
+
+          <label htmlFor="modelo">Modelo</label>
+          <select
+            id="modelo"
+            value={form.modelo}
+            onChange={(e) => setForm({ ...form, modelo: e.target.value })}
+          >
+            <option value="">Elegí un modelo</option>
+            {modelos.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <p>{avisoModelos}</p>
+
+          <label htmlFor="temperatura">Temperatura: {form.temperatura}</label>
+          <input
+            id="temperatura"
+            type="range"
+            min={0}
+            max={2}
+            step={0.1}
+            value={form.temperatura}
+            onChange={(e) => setForm({ ...form, temperatura: Number(e.target.value) })}
+          />
+          <p>Más baja: respuestas más precisas y parecidas entre sí. Más alta: más creativas y variadas.</p>
+
+          <label htmlFor="max_tokens">Máximo de tokens</label>
+          <input
+            id="max_tokens"
+            type="number"
+            min={1}
+            value={form.max_tokens}
+            onChange={(e) => setForm({ ...form, max_tokens: Number(e.target.value) })}
+          />
+        </fieldset>
+      <fieldset>
+        <legend>Responsable</legend>
+        <p>{sesion?.usuario}</p>
+        <p>El responsable es el admin que crea el compañero.</p>
+      </fieldset>
       </form>
     </main>
   )
