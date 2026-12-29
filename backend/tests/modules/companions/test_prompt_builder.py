@@ -58,11 +58,12 @@ def test_incluye_las_instrucciones_extra() -> None:
     assert prompt.endswith("Si no sabés algo, decilo.")
 
 
-def test_dos_companeros_dan_prompts_distintos() -> None:
-    """Dos compañeros sembrados distintos arman prompts distintos."""
-    lucia = get_companion(1)
-    tomas = get_companion(2)
+def test_dos_companeros_dan_prompts_distintos(session, datos_iniciales) -> None:
+    """Dos compañeros sembrados en la base arman prompts distintos."""
+    lucia = get_companion(session, 1)
+    tomas = get_companion(session, 2)
 
     assert lucia is not None
     assert tomas is not None
     assert build_system_prompt(lucia) != build_system_prompt(tomas)
+    assert "- Respondé en español" in build_system_prompt(lucia)

@@ -1,0 +1,30 @@
+from datetime import UTC, datetime
+
+from sqlalchemy import JSON
+from sqlmodel import Field, Relationship, SQLModel
+
+from app.modules.auth.models import Usuario
+
+
+class CompaneroBase(SQLModel):
+    nombre: str
+    cargo: str
+    edad: int
+    avatar: str | None = None
+    caracter: str
+    tono: str
+    reglas: list[str] = Field(default_factory=list, sa_type=JSON)
+    instrucciones_extra: str | None = None
+    modelo: str
+    temperatura: float = 0.7
+    max_tokens: int = 4096
+    activo: bool = True
+
+
+class Companero(CompaneroBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    responsable_id: int = Field(foreign_key="usuario.id")
+    fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    responsable: Usuario | None = Relationship()
+    conversaciones: list["Conversacion"] = Relationship(back_populates="companero")

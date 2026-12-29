@@ -1,10 +1,10 @@
 # companions
 
-Compañeros virtuales: identidad, personalidad y configuración de IA. Por ahora es sólo lectura:
-`schemas.py` define el contrato `Companion`, `data.py` siembra tres compañeros en memoria y
-`service.py` expone `get_companion(id)`. `prompt_builder.py` arma el system prompt a partir de los
-campos del compañero.
+Compañeros virtuales: identidad, personalidad y configuración de IA. La tabla `companero` vive en
+SQLite (`models.py`, `reglas` como lista de strings en una columna JSON); `data.py` siembra los
+compañeros de ejemplo que usa `app/core/seed.py`.
 
-Capas actuales: `data.py`, `prompt_builder.py`, `schemas.py` y `service.py`. No hay `router.py`,
-`repository.py`, `models.py` ni persistencia: el CRUD admin y la base de datos siguen previstos
-para el issue #33.
+Capas actuales: `models.py`, `schemas.py` (`Companion` para el prompt y `CompaneroRead`),
+`repository.py` (CRUD), `service.py` (`get_companion(session, id)` para el chat), `router.py`
+(CRUD en `/api/companeros/`: crear y editar sólo admin, listar y ver cualquier usuario
+autenticado) y `prompt_builder.py` (arma el system prompt).
