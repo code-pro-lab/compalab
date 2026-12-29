@@ -4,6 +4,7 @@ import BarraSesion from '../../components/BarraSesion/BarraSesion'
 import { cambiarEstado, listarCompaneros } from '../../services/companeros'
 import ChatRapido from '../../components/ChatRapido/ChatRapido'
 import type { Companero } from '../../services/companeros'
+import Aviso from '../../components/Aviso/Aviso'
 
 export default function Panel() {
   const location = useLocation()
@@ -48,8 +49,8 @@ export default function Panel() {
       {' '}
       <Link to="/panel/auditoria">Ver auditoría</Link>
       
-      <p>{mensaje}</p>
-      <p>{error}</p>
+      <Aviso tipo="exito" texto={mensaje} />
+      <Aviso tipo="error" texto={error} />
 
       <table>
         <thead>

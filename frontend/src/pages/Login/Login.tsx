@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { login, guardarSesion } from '../../services/auth'
 import styles from './Login.module.css'
-
+import Aviso from '../../components/Aviso/Aviso'
 
 function Login() {
   const [username, setUsername] = useState('')
@@ -57,8 +57,8 @@ function Login() {
         <button type="submit">Entrar</button>
       </form>
 
-      <p className={styles.exito}>{mensaje}</p>
-      <p className={styles.error}>{error}</p>
+      <Aviso tipo="exito" texto={mensaje} />
+      <Aviso tipo="error" texto={error} />
       <p>
       ¿No tenés cuenta? <Link to="/registro">Registrate</Link>
       </p>

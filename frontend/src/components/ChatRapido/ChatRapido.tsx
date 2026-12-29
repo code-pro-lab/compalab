@@ -1,6 +1,8 @@
 import { useState } from 'react'
+
 import { crearConversacion, enviarMensaje } from '../../services/chat'
 import type { Companero } from '../../services/companeros'
+import Aviso from '../Aviso/Aviso'
 
 type Props = {
   companero: Companero
@@ -68,7 +70,7 @@ export default function ChatRapido({ companero, alCerrar }: Props) {
         </p>
       ))}
 
-      <p>{error}</p>
+      <Aviso tipo="error" texto={error} />
 
       <form
         onSubmit={(e) => {

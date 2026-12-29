@@ -10,6 +10,7 @@ import {
   obtenerCompanero,
 } from '../../services/companeros'
 import type { DatosCompanero } from '../../services/companeros'
+import Aviso from '../../components/Aviso/Aviso'
 
 type DatosFormulario = {
   nombre: string
@@ -247,7 +248,7 @@ export default function CompaneroFormulario() {
               </option>
             ))}
           </select>
-          <p>{avisoModelos}</p>
+          <Aviso tipo="info" texto={avisoModelos} />
 
           <label htmlFor="temperatura">Temperatura: {form.temperatura}</label>
           <input
@@ -277,7 +278,7 @@ export default function CompaneroFormulario() {
           <p>El responsable es el admin que crea el compañero.</p>
         </fieldset>
 
-        <p>{error}</p>
+        <Aviso tipo="error" texto={error} />
         <button type="submit">{esEdicion ? 'Guardar cambios' : 'Crear compañero'}</button>
       </form>
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { registrar } from '../../services/auth'
 import styles from '../Login/Login.module.css'
+import Aviso from '../../components/Aviso/Aviso'
 
 export default function Registro() {
   const [username, setUsername] = useState('')
@@ -62,8 +63,8 @@ export default function Registro() {
         <button type="submit">Registrarme</button>
       </form>
 
-      <p className={styles.exito}>{mensaje}</p>
-      <p className={styles.error}>{error}</p>
+      <Aviso tipo="exito" texto={mensaje} />
+      <Aviso tipo="error" texto={error} />
       <p>
         ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>
       </p>

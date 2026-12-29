@@ -5,6 +5,7 @@ import { listarAuditoria } from '../../services/auditoria'
 import type { FiltrosAuditoria, RegistroAuditoria } from '../../services/auditoria'
 import { listarCompaneros } from '../../services/companeros'
 import type { Companero } from '../../services/companeros'
+import Aviso from '../../components/Aviso/Aviso'
 
 const SIN_FILTROS: FiltrosAuditoria = { usuarioId: '', companeroId: '', desde: '', hasta: '' }
 
@@ -119,7 +120,7 @@ export default function Auditoria() {
         <button onClick={() => setFiltros(SIN_FILTROS)}>Limpiar filtros</button>
       </fieldset>
 
-      <p>{error}</p>
+      <Aviso tipo="error" texto={error} />
       <p>{registros.length} registros</p>
 
       <table>
