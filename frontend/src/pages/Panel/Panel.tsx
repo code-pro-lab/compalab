@@ -45,7 +45,9 @@ export default function Panel() {
       <BarraSesion />
       <h1>Panel de RRHH de IA</h1>
       <Link to="/panel/companeros/nuevo">+ Nuevo compañero</Link>
-
+      {' '}
+      <Link to="/panel/auditoria">Ver auditoría</Link>
+      
       <p>{mensaje}</p>
       <p>{error}</p>
 
