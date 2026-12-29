@@ -38,6 +38,14 @@ export default function App() {
             </RutaProtegida>
           }
         />
+        <Route
+          path="/panel/companeros/:id/editar"
+          element={
+            <RutaProtegida soloAdmin>
+              <CompaneroFormulario />
+            </RutaProtegida>
+          }
+        />
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </BrowserRouter>

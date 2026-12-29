@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-
+import { Link, useLocation } from 'react-router'
 import BarraSesion from '../../components/BarraSesion/BarraSesion'
 import { cambiarEstado, listarCompaneros } from '../../services/companeros'
 import type { Companero } from '../../services/companeros'
 
 export default function Panel() {
+  const location = useLocation()
   const [companeros, setCompaneros] = useState<Companero[]>([])
   const [error, setError] = useState('')
-  const [mensaje, setMensaje] = useState('')
+  const [mensaje, setMensaje] = useState(location.state?.mensaje ?? '')
 
   useEffect(() => {
     async function cargar() {
@@ -42,7 +42,6 @@ export default function Panel() {
     <main>
       <BarraSesion />
       <h1>Panel de RRHH de IA</h1>
-      
       <Link to="/panel/companeros/nuevo">+ Nuevo compañero</Link>
 
       <p>{mensaje}</p>
@@ -66,6 +65,7 @@ export default function Panel() {
               <td>Usuario #{c.responsable_id}</td>
               <td>{c.activo ? 'Activo' : 'Inactivo'}</td>
               <td>
+                <Link to={`/panel/companeros/${c.id}/editar`}>Editar</Link>{' '}
                 <button onClick={() => alternarEstado(c)}>
                   {c.activo ? 'Desactivar' : 'Activar'}
                 </button>
