@@ -1,16 +1,18 @@
 import { cerrarSesion, obtenerSesion } from './auth'
 
-export async function pedirApi(ruta: string, opciones: RequestInit = {}) {
+export function armarHeaders(): Record<string, string> {
   const sesion = obtenerSesion()
-
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   }
   if (sesion !== null) {
     headers['Authorization'] = `Bearer ${sesion.access_token}`
   }
+  return headers
+}
 
-  const respuesta = await fetch('/api' + ruta, { ...opciones, headers: headers })
+export async function pedirApi(ruta: string, opciones: RequestInit = {}) {
+  const respuesta = await fetch('/api' + ruta, { ...opciones, headers: armarHeaders() })
 
   if (respuesta.status === 401) {
     cerrarSesion()
@@ -18,18 +20,18 @@ export async function pedirApi(ruta: string, opciones: RequestInit = {}) {
     throw new Error('Tu sesión expiró. Volvé a iniciar sesión.')
   }
 
-if (!respuesta.ok) {
-  let mensaje = 'No se pudo conectar con el servidor. Probá de nuevo en un rato.'
-  try {
-    const datos = await respuesta.json()
-    if (typeof datos.detail === 'string') {
-      mensaje = datos.detail
+  if (!respuesta.ok) {
+    let mensaje = 'No se pudo conectar con el servidor. Probá de nuevo en un rato.'
+    try {
+      const datos = await respuesta.json()
+      if (typeof datos.detail === 'string') {
+        mensaje = datos.detail
+      }
+    } catch {
+      // La respuesta no trae JSON, por ejemplo si el backend está apagado
     }
-  } catch {
-    // La respuesta no trae JSON, por ejemplo si el backend está apagado
+    throw new Error(mensaje)
   }
-  throw new Error(mensaje)
-}
 
   return respuesta.json()
 }

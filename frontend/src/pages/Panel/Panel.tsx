@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import BarraSesion from '../../components/BarraSesion/BarraSesion'
 import { cambiarEstado, listarCompaneros } from '../../services/companeros'
+import ChatRapido from '../../components/ChatRapido/ChatRapido'
 import type { Companero } from '../../services/companeros'
 
 export default function Panel() {
@@ -9,6 +10,7 @@ export default function Panel() {
   const [companeros, setCompaneros] = useState<Companero[]>([])
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState(location.state?.mensaje ?? '')
+  const [probando, setProbando] = useState<Companero | null>(null)
 
   useEffect(() => {
     async function cargar() {
@@ -69,11 +71,16 @@ export default function Panel() {
                 <button onClick={() => alternarEstado(c)}>
                   {c.activo ? 'Desactivar' : 'Activar'}
                 </button>
+                {' '}
+                <button onClick={() => setProbando(c)}>Probar</button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      {probando !== null && (
+      <ChatRapido key={probando.id} companero={probando} alCerrar={() => setProbando(null)} />
+    )}
     </main>
   )
 }
