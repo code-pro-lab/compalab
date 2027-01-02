@@ -143,5 +143,86 @@
       "companero_id": null,
       "fecha": "2026-12-14T10:00:00"
     }
+  ],
+  "conversaciones": [
+    {
+      "id": 1,
+      "titulo": "Dudas sobre Python",
+      "usuario_id": 2,
+      "companero_id": 1,
+      "fecha_creacion": "2026-12-10T08:07:00"
+    },
+    {
+      "id": 2,
+      "titulo": "¿Qué es una API?",
+      "usuario_id": 2,
+      "companero_id": 1,
+      "fecha_creacion": "2026-12-12T15:20:00"
+    },
+    {
+      "id": 3,
+      "titulo": "Horarios de la academia",
+      "usuario_id": 2,
+      "companero_id": 2,
+      "fecha_creacion": "2026-12-11T09:45:00"
+    },
+    {
+      "id": 4,
+      "titulo": "Consulta de otro usuario",
+      "usuario_id": 1,
+      "companero_id": 1,
+      "fecha_creacion": "2026-12-13T11:00:00"
+    }
+  ],
+  "mensajes": [
+    {
+      "id": 1,
+      "conversacion_id": 1,
+      "rol": "usuario",
+      "contenido": "Hola, ¿qué diferencia hay entre una lista y una tupla?",
+      "fecha": "2026-12-10T08:08:00"
+    },
+    {
+      "id": 2,
+      "conversacion_id": 1,
+      "rol": "companero",
+      "contenido": "¡Hola! Las dos guardan varios elementos en orden.\n\nLa diferencia principal es que una **lista** se puede modificar después de crearla, y una **tupla** no.",
+      "fecha": "2026-12-10T08:08:05"
+    },
+    {
+      "id": 3,
+      "conversacion_id": 2,
+      "rol": "usuario",
+      "contenido": "¿Qué es una API?",
+      "fecha": "2026-12-12T15:20:00"
+    },
+    {
+      "id": 4,
+      "conversacion_id": 2,
+      "rol": "companero",
+      "contenido": "Una API es como un mozo en un restaurante: vos le pedís algo, él lo lleva a la cocina y te trae la respuesta, sin que tengas que saber cómo se cocina.",
+      "fecha": "2026-12-12T15:20:04"
+    },
+    {
+      "id": 5,
+      "conversacion_id": 3,
+      "rol": "usuario",
+      "contenido": "Buenos días, ¿a qué hora abre la academia?",
+      "fecha": "2026-12-11T09:45:00"
+    },
+    {
+      "id": 6,
+      "conversacion_id": 3,
+      "rol": "companero",
+      "contenido": "Buenos días. La academia atiende de lunes a viernes, de 8:00 a 18:00.",
+      "fecha": "2026-12-11T09:45:03"
+    },
+    {
+      "id": 7,
+      "conversacion_id": 4,
+      "rol": "usuario",
+      "contenido": "Este mensaje es de otro usuario y no debería verse.",
+      "fecha": "2026-12-13T11:00:00"
+    }
   ]
 }
