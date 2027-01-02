@@ -3,9 +3,12 @@ import type { Conversation, Message } from '../types/conversation';
 
 const MOCK_DELAY_MS = 300;
 const CURRENT_USER_ID = 2;
+const NEW_CONVERSATION_TITLE = 'Nueva conversación';
 
 const conversations = data.conversaciones as Conversation[];
 const messages = data.mensajes as Message[];
+
+let nextConversationId = Math.max(...conversations.map((conversation) => conversation.id)) + 1;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,4 +27,21 @@ export async function getMessagesByConversation(conversationId: number): Promise
   await wait(MOCK_DELAY_MS);
 
   return messages.filter((message) => message.conversacion_id === conversationId);
+}
+
+export async function createConversation(companionId: number): Promise<Conversation> {
+  await wait(MOCK_DELAY_MS);
+
+  const newConversation: Conversation = {
+    id: nextConversationId,
+    titulo: NEW_CONVERSATION_TITLE,
+    usuario_id: CURRENT_USER_ID,
+    companero_id: companionId,
+    fecha_creacion: new Date().toISOString(),
+  };
+
+  nextConversationId += 1;
+  conversations.push(newConversation);
+
+  return newConversation;
 }
