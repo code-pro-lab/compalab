@@ -1,0 +1,39 @@
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.user {
+  justify-content: flex-end;
+}
+
+.companion {
+  justify-content: flex-start;
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.user .bubble {
+  border-bottom-right-radius: 4px;
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+
+.companion .bubble {
+  border-bottom-left-radius: 4px;
+  background-color: #f3f4f6;
+}
+
+.author {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
