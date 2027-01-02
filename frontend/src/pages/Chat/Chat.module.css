@@ -11,6 +11,10 @@
   min-height: 0;
 }
 
+.sidebarArea {
+  display: flex;
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -27,4 +31,34 @@
   padding: 24px 16px;
   color: #6b7280;
   text-align: center;
+}
+
+.mobileBackButton {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sidebarArea {
+    flex: 1;
+  }
+
+  .hasConversation .sidebarArea {
+    display: none;
+  }
+
+  .body:not(.hasConversation) .content {
+    display: none;
+  }
+
+  .mobileBackButton {
+    display: block;
+    padding: 10px 16px;
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: transparent;
+    color: #4f46e5;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
 }

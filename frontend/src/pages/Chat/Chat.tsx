@@ -144,23 +144,37 @@ export default function Chat({ companion, onBack }: ChatProps) {
       ]
     : messages;
 
+  const bodyClassName = selectedConversation
+    ? `${styles.body} ${styles.hasConversation}`
+    : styles.body;
+
   return (
     <div className={styles.page}>
       <ChatHeader companion={companion} onBack={onBack} />
 
-      <div className={styles.body}>
-        <ConversationList
-          conversations={conversations}
-          selectedConversationId={selectedConversationId}
-          isLoading={isLoading}
-          isCreating={isCreating}
-          onSelect={setSelectedConversationId}
-          onCreate={handleCreateConversation}
-        />
+      <div className={bodyClassName}>
+        <div className={styles.sidebarArea}>
+          <ConversationList
+            conversations={conversations}
+            selectedConversationId={selectedConversationId}
+            isLoading={isLoading}
+            isCreating={isCreating}
+            onSelect={setSelectedConversationId}
+            onCreate={handleCreateConversation}
+          />
+        </div>
 
         <main className={styles.content}>
           {selectedConversation ? (
             <>
+              <button
+                type="button"
+                className={styles.mobileBackButton}
+                onClick={() => setSelectedConversationId(null)}
+              >
+                ← Conversaciones
+              </button>
+
               <div className={styles.messages}>
                 <MessageList
                   messages={visibleMessages}
