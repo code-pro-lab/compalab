@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import ChatHeader from '../../components/ChatHeader/ChatHeader';
 import ConversationList from '../../components/ConversationList/ConversationList';
+import MessageInput from '../../components/MessageInput/MessageInput';
 import MessageList from '../../components/MessageList/MessageList';
 import {
+  addMessage,
   createConversation,
   getConversationsByCompanion,
   getMessagesByConversation,
@@ -67,6 +69,15 @@ export default function Chat({ companion, onBack }: ChatProps) {
     }
   }
 
+  async function handleSendMessage(content: string) {
+    if (selectedConversationId === null) {
+      return;
+    }
+
+    const userMessage = await addMessage(selectedConversationId, 'usuario', content);
+    setMessages((currentMessages) => [...currentMessages, userMessage]);
+  }
+
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId,
   );
@@ -87,11 +98,21 @@ export default function Chat({ companion, onBack }: ChatProps) {
 
         <main className={styles.content}>
           {selectedConversation ? (
-            <MessageList
-              messages={messages}
-              companion={companion}
-              isLoading={isLoadingMessages}
-            />
+            <>
+              <div className={styles.messages}>
+                <MessageList
+                  messages={messages}
+                  companion={companion}
+                  isLoading={isLoadingMessages}
+                />
+              </div>
+
+              <MessageInput
+                companionName={companion.nombre}
+                isDisabled={isLoadingMessages}
+                onSend={handleSendMessage}
+              />
+            </>
           ) : (
             <p className={styles.placeholder}>Elegí una conversación o empezá una nueva.</p>
           )}
