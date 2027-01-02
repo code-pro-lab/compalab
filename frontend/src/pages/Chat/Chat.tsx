@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
 import ChatHeader from '../../components/ChatHeader/ChatHeader';
 import ConversationList from '../../components/ConversationList/ConversationList';
-import { createConversation, getConversationsByCompanion } from '../../services/conversations';
+import MessageList from '../../components/MessageList/MessageList';
+import {
+  createConversation,
+  getConversationsByCompanion,
+  getMessagesByConversation,
+} from '../../services/conversations';
 import type { Companion } from '../../types/companion';
-import type { Conversation } from '../../types/conversation';
+import type { Conversation, Message } from '../../types/conversation';
 import styles from './Chat.module.css';
 
 interface ChatProps {
@@ -16,12 +21,39 @@ export default function Chat({ companion, onBack }: ChatProps) {
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
   useEffect(() => {
     getConversationsByCompanion(companion.id)
       .then(setConversations)
       .finally(() => setIsLoading(false));
   }, [companion.id]);
+
+  useEffect(() => {
+    if (selectedConversationId === null) {
+      return;
+    }
+
+    let isCurrentConversation = true;
+    setIsLoadingMessages(true);
+
+    getMessagesByConversation(selectedConversationId)
+      .then((loadedMessages) => {
+        if (isCurrentConversation) {
+          setMessages(loadedMessages);
+        }
+      })
+      .finally(() => {
+        if (isCurrentConversation) {
+          setIsLoadingMessages(false);
+        }
+      });
+
+    return () => {
+      isCurrentConversation = false;
+    };
+  }, [selectedConversationId]);
 
   async function handleCreateConversation() {
     setIsCreating(true);
@@ -55,7 +87,11 @@ export default function Chat({ companion, onBack }: ChatProps) {
 
         <main className={styles.content}>
           {selectedConversation ? (
-            <p className={styles.placeholder}>{selectedConversation.titulo}</p>
+            <MessageList
+              messages={messages}
+              companion={companion}
+              isLoading={isLoadingMessages}
+            />
           ) : (
             <p className={styles.placeholder}>Elegí una conversación o empezá una nueva.</p>
           )}
