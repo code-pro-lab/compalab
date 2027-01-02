@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Chat from './pages/Chat/Chat';
 import Companions from './pages/Companions/Companions';
 import type { Companion } from './types/companion';
 
@@ -6,14 +7,7 @@ export default function App() {
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
 
   if (selectedCompanion) {
-    return (
-      <main>
-        <p>Chat con {selectedCompanion.nombre} (próximamente)</p>
-        <button type="button" onClick={() => setSelectedCompanion(null)}>
-          Volver
-        </button>
-      </main>
-    );
+    return <Chat companion={selectedCompanion} onBack={() => setSelectedCompanion(null)} />;
   }
 
   return <Companions onSelectCompanion={setSelectedCompanion} />;

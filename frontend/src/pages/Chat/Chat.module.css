@@ -1,0 +1,17 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.placeholder {
+  padding: 24px 16px;
+  color: #6b7280;
+  text-align: center;
+}
