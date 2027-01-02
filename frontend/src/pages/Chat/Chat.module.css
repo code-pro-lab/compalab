@@ -5,6 +5,12 @@
   height: 100dvh;
 }
 
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .content {
   flex: 1;
   overflow-y: auto;
