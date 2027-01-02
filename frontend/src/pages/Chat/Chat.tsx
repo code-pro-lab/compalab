@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ChatHeader from '../../components/ChatHeader/ChatHeader';
 import ConversationList from '../../components/ConversationList/ConversationList';
 import MessageInput from '../../components/MessageInput/MessageInput';
 import MessageList from '../../components/MessageList/MessageList';
+import TypingIndicator from '../../components/TypingIndicator/TypingIndicator';
+import { streamMockReply } from '../../services/chat';
 import {
   addMessage,
   createConversation,
@@ -12,6 +14,9 @@ import {
 import type { Companion } from '../../types/companion';
 import type { Conversation, Message } from '../../types/conversation';
 import styles from './Chat.module.css';
+
+const STREAMING_MESSAGE_ID = -1;
+const CONVERSATION_CHANGED = 'conversation-changed';
 
 interface ChatProps {
   companion: Companion;
@@ -25,6 +30,10 @@ export default function Chat({ companion, onBack }: ChatProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [streamingContent, setStreamingContent] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const isStreaming = streamingContent !== null;
 
   useEffect(() => {
     getConversationsByCompanion(companion.id)
@@ -54,6 +63,7 @@ export default function Chat({ companion, onBack }: ChatProps) {
 
     return () => {
       isCurrentConversation = false;
+      abortControllerRef.current?.abort(CONVERSATION_CHANGED);
     };
   }, [selectedConversationId]);
 
@@ -70,17 +80,69 @@ export default function Chat({ companion, onBack }: ChatProps) {
   }
 
   async function handleSendMessage(content: string) {
-    if (selectedConversationId === null) {
+    if (selectedConversationId === null || isStreaming) {
       return;
     }
 
-    const userMessage = await addMessage(selectedConversationId, 'usuario', content);
+    const conversationId = selectedConversationId;
+    const userMessage = await addMessage(conversationId, 'usuario', content);
     setMessages((currentMessages) => [...currentMessages, userMessage]);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    setStreamingContent('');
+
+    let replyContent = '';
+
+    try {
+      await streamMockReply(
+        content,
+        (chunk) => {
+          if (controller.signal.aborted) {
+            return;
+          }
+
+          replyContent += chunk;
+          setStreamingContent(replyContent);
+        },
+        controller.signal,
+      );
+    } finally {
+      abortControllerRef.current = null;
+      setStreamingContent(null);
+    }
+
+    if (replyContent === '') {
+      return;
+    }
+
+    const companionMessage = await addMessage(conversationId, 'companero', replyContent);
+
+    if (controller.signal.reason !== CONVERSATION_CHANGED) {
+      setMessages((currentMessages) => [...currentMessages, companionMessage]);
+    }
+  }
+
+  function handleStopReply() {
+    abortControllerRef.current?.abort();
   }
 
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId,
   );
+
+  const visibleMessages: Message[] = streamingContent
+    ? [
+        ...messages,
+        {
+          id: STREAMING_MESSAGE_ID,
+          conversacion_id: selectedConversationId ?? STREAMING_MESSAGE_ID,
+          rol: 'companero',
+          contenido: streamingContent,
+          fecha: '',
+        },
+      ]
+    : messages;
 
   return (
     <div className={styles.page}>
@@ -101,15 +163,19 @@ export default function Chat({ companion, onBack }: ChatProps) {
             <>
               <div className={styles.messages}>
                 <MessageList
-                  messages={messages}
+                  messages={visibleMessages}
                   companion={companion}
                   isLoading={isLoadingMessages}
                 />
               </div>
 
+              {isStreaming && (
+                <TypingIndicator companionName={companion.nombre} onStop={handleStopReply} />
+              )}
+
               <MessageInput
                 companionName={companion.nombre}
-                isDisabled={isLoadingMessages}
+                isDisabled={isLoadingMessages || isStreaming}
                 onSend={handleSendMessage}
               />
             </>
